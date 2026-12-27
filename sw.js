@@ -1,12 +1,12 @@
 // Bump for every release, including changes to existing files. The new worker
 // waits until old clients close so their HTML and modules stay in sync.
 const prefix = 'grove:' + self.registration.scope + ':';
-const cacheName = prefix + '2';
-const ids = ['notes', 'tasks', 'focus', 'habits', 'bookmarks', 'expenses'];
+const cacheName = prefix + '3';
+const ids = ['notes'];
 const files = [
   './index.html', './style.css', './manifest.webmanifest',
   './hub.js', './settings.js', './registry.js', './saves.js', './icons.js',
-  './apps/basics.css', './apps/tools.css',
+  './apps/notes.css',
   './assets/dm-sans.woff2', './assets/fraunces.woff2',
   './assets/grove.webp', './assets/logo.svg',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png',

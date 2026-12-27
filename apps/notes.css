@@ -1,0 +1,80 @@
+.basic-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.basic-status, .basic-empty, .basic-note time, .basic-note span {
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.basic-empty {
+  text-align: center;
+  padding: 28px 12px;
+  background: var(--soft);
+  border-radius: 14px;
+}
+
+.basic-list {
+  margin-top: 16px;
+}
+
+.basic-list button.basic-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  color: var(--ink);
+  font-weight: normal;
+  padding: 14px 16px;
+  gap: 4px 8px;
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+
+.basic-list button.basic-note:hover {
+  background: var(--soft);
+}
+
+.basic-note span {
+  grid-column: 1 / -1;
+}
+
+.basic-note span:empty {
+  display: none;
+}
+
+.basic-note strong, .basic-note span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.basic-editor {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.basic-editor input, .basic-editor textarea {
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  padding: 8px 0;
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.basic-editor input {
+  font-weight: 650;
+  font-size: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}

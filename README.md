@@ -1,6 +1,6 @@
 # Grove · My apps
 
-A static personal app hub with Notes, Tasks, Focus Timer, Habit Tracker, Bookmarks and Expenses (USD). Search with `/`, star favorites and switch between grid and list views. Layout and favorites belong to this browser. Each app saves its own progress.
+A static personal app hub with Notes. Search with `/`, star favorites and switch between grid and list views. Layout and favorites belong to this browser. Each app saves its own progress.
 
 ## Publish on GitHub Pages
 
@@ -58,4 +58,4 @@ cp tests/browser.mjs "$tools_dir/"
 node "$tools_dir/browser.mjs"
 ```
 
-To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, all six apps, token handling, upload failures, conflicts and recovery.
+To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, Notes editing, token handling, upload failures, conflicts and recovery.

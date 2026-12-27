@@ -27,7 +27,10 @@ try {
     }
     if (path === '/repos/' + repo) return route.fulfill({ json: { private: true, full_name: repo } });
     const id = path.match(/^\/repos\/grove-test\/my-app-saves\/contents\/saves\/([a-z-]+)\.json$/)?.[1];
-    if (!id) return route.abort();
+    if (id !== 'notes') {
+      errors.push('unexpected GitHub sync target');
+      return route.abort();
+    }
     if (request.method() === 'GET') {
       return route.fulfill(files.has(id) ? { json: files.get(id) } : { status: 404, json: {} });
     }
@@ -55,7 +58,8 @@ try {
 
   await page.goto(url);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  assert.equal(await el('.launch').count(), 6);
+  assert.deepEqual(await el('.launch strong').allTextContents(), ['Notes']);
+  assert.deepEqual(await el('#backup-app option').allTextContents(), ['Notes']);
   const cdp = await context.newCDPSession(page);
   const manifest = await cdp.send('Page.getAppManifest');
   assert.deepEqual(manifest.errors, []);
@@ -67,22 +71,25 @@ try {
   }
   await page.keyboard.press('/');
   assert.ok(await el('#query').evaluate(e => e === document.activeElement));
-  await el('#query').fill('timer');
+  await el('#query').fill('no match');
+  assert.equal(await el('article:visible').count(), 0);
+  await el('#query').fill('note');
   assert.equal(await el('article:visible').count(), 1);
   await el('#query').fill('');
-  await click('Favorite Tasks');
+  await click('Favorite Notes');
   await click('Favorites');
   assert.equal(await el('article:visible').count(), 1);
   await click('List view');
   await click('All apps');
   console.log('Passed installability, layout, search and favorites');
 
-  await page.setViewportSize({ width: 320, height: 480 });
+  await page.setViewportSize({ width: 320, height: 400 });
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   assert.ok(await page.evaluate(() => window.scrollY > 0));
   await reachable();
-  await open('Tasks');
-  await el('[aria-label="Task name"]').fill('Draft');
+  await open('Notes');
+  await click('New note');
+  await el('textarea').fill('Draft');
   await el('#app #status').click();
   await el('#settings #status').waitFor();
   assert.ok(await el('#show-overlay').isChecked());
@@ -90,7 +97,7 @@ try {
   await reachable();
   await click('Close settings');
   await el('#app #status').waitFor();
-  assert.equal(await el('[aria-label="Task name"]').inputValue(), 'Draft');
+  assert.equal(await el('textarea').inputValue(), 'Draft');
   await close();
   await page.setViewportSize({ width: 320, height: 800 });
 
@@ -107,40 +114,15 @@ try {
   await el('[aria-label="Note title"]').fill('Offline note');
   await el('textarea').fill('<img onerror=alert(1)> 🍃');
   await close();
-  await open('Tasks');
-  await el('[aria-label="Task name"]').fill('Check backups');
-  await click('Add');
-  await el('.basic-row input').check();
-  await close();
-  await open('Focus Timer');
-  await click('Start');
-  await click('Pause');
-  await close();
-  await open('Habit Tracker');
-  await el('[name="habit"]').fill('Water plants');
-  await click('Add');
-  await el('[aria-current="date"]').click();
-  await close();
-  await open('Bookmarks');
-  await el('[name="address"]').fill('https://example.org');
-  await click('Save link');
-  await close();
-  await open('Expenses');
-  await el('input[name="description"]').fill('Tea');
-  await el('[name="amount"]').fill('2.25');
-  await click('Add expense');
-  await close();
   await page.reload();
-  for (const [name, text] of [
-    ['Notes', 'Offline note'], ['Tasks', '1 of 1'], ['Focus Timer', 'Resume'],
-    ['Habit Tracker', 'Water plants'], ['Bookmarks', 'example.org'], ['Expenses', '$2.25'],
-  ]) {
-    await open(name);
-    assert.ok((await el('#content').innerText()).includes(text), name);
-    assert.ok(await el('#app').evaluate(e => e.scrollWidth <= e.clientWidth), name);
-    await close();
-  }
-  console.log('Passed offline reload, all six apps and immediate persistence');
+  await open('Notes');
+  assert.ok((await el('#content').innerText()).includes('Draft'));
+  assert.ok(await el('#app').evaluate(e => e.scrollWidth <= e.clientWidth));
+  assert.equal(await el('#content img').count(), 0);
+  await page.getByText('Offline note', { exact: true }).click();
+  assert.equal(await el('textarea').inputValue(), '<img onerror=alert(1)> 🍃');
+  await close();
+  console.log('Passed offline reload, Notes and immediate persistence');
 
   await click('Settings');
   await el('#show-overlay').uncheck();
@@ -164,8 +146,7 @@ try {
   assert.ok(await overlay.isHidden());
   await el('#show-overlay').check();
   await el('#settings #status').waitFor();
-  assert.equal(new Set(puts).size, 6);
-  assert.equal(puts.length, 6);
+  assert.deepEqual(puts, ['notes']);
   const downloaded = page.waitForEvent('download');
   await el('#download').click();
   const download = await downloaded;
@@ -187,7 +168,7 @@ try {
   await click('Sync now');
   await status('Conflict');
   assert.ok((await el('#conflicts').innerText()).includes('Changed elsewhere'));
-  assert.equal(puts.length, 6);
+  assert.deepEqual(puts, ['notes']);
   await click('Use GitHub');
   await status('Synced');
   await click('Close settings');
@@ -203,7 +184,7 @@ try {
   await close();
   await click('Settings');
   await el('#file').setInputFiles({ name: 'backup.json', mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify({ ...exported, id: 'tasks' })) });
+    buffer: Buffer.from(JSON.stringify({ ...exported, id: 'unrelated-app' })) });
   await el('#settings-error').waitFor();
   await el('#file').setInputFiles({ name: 'backup.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(exported)) });
@@ -244,27 +225,29 @@ try {
   console.log('Passed memory-only and trusted-device token lifecycle');
 
   await click('Close settings');
-  await open('Tasks');
+  await open('Notes');
+  await click('New note');
   const other = await context.newPage();
   await other.goto(url);
-  await other.locator('.launch').filter({ hasText: 'Tasks' }).click();
-  await other.getByLabel('Task name').fill('Added in another tab');
-  await other.getByRole('button', { name: 'Add', exact: true }).click();
+  await other.locator('.launch').filter({ hasText: 'Notes' }).click();
+  await other.getByRole('button', { name: 'New note' }).click();
+  await other.getByLabel('Note title').fill('Added in another tab');
   await el('#save-error').waitFor();
-  await el('[aria-label="Task name"]').fill('Unsaved entry');
-  await click('Add');
-  assert.equal(await el('[aria-label="Task name"]').inputValue(), 'Unsaved entry');
+  await el('textarea').fill('Unsaved entry');
+  assert.equal(await el('textarea').inputValue(), 'Unsaved entry');
+  assert.match(await el('.basic-status').innerText(), /Not saved/);
   await close();
   await other.close();
-  await open('Tasks');
-  assert.ok((await el('#content').innerText()).includes('Added in another tab'));
+  await open('Notes');
+  assert.ok(!(await el('#content').innerText()).includes('Unsaved entry'));
+  await page.getByText('Added in another tab', { exact: true }).click();
   await page.evaluate(() => {
     Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); };
   });
-  await el('[aria-label="Task name"]').fill('Still here');
-  await click('Add');
+  await el('textarea').fill('Still here');
   await el('#save-error').waitFor();
-  assert.equal(await el('[aria-label="Task name"]').inputValue(), 'Still here');
+  assert.equal(await el('textarea').inputValue(), 'Still here');
+  assert.match(await el('.basic-status').innerText(), /Not saved/);
   assert.deepEqual(errors, []);
   console.log('Passed stale editor and storage failure protection');
 } finally {
