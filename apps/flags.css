@@ -105,7 +105,7 @@
 }
 .fq-card small { font-weight: 600; }
 .fq-picture {
-  --height: clamp(110px, 21dvh, 172px);
+  --height: clamp(110px, 30dvh, 280px);
   display: grid;
   place-items: center;
   height: var(--height);

@@ -24,7 +24,7 @@
   display: grid;
   align-items: center;
   margin: 6px 0 12px;
-  min-height: 120px;
+  min-height: clamp(120px, 100dvh - 560px, 260px);
   font: 475 clamp(1.22rem, 5.5vw, 1.5rem)/1.38 Fraunces, Georgia, serif;
   letter-spacing: -.024em;
   overflow-wrap: anywhere;

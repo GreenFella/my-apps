@@ -55,20 +55,51 @@ try {
     const { x, y, width, height } = button.getBoundingClientRect();
     return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
   }));
+  const appLayout = async () => {
+    const app = el('#app[open]');
+    assert.deepEqual(await app.boundingBox(), { x: 0, y: 0, ...page.viewportSize() });
+    assert.ok(await app.evaluate(e => e.scrollWidth <= e.clientWidth));
+    await el('#app > header > #status + img + #app-title').waitFor();
+    const cloud = await overlay.boundingBox();
+    const icon = await el('#app > header img').boundingBox();
+    const title = await el('#app-title').boundingBox();
+    assert.ok(cloud.x <= 40 && cloud.y <= 20 && cloud.x + cloud.width <= icon.x);
+    assert.ok(icon.x + icon.width <= title.x);
+    assert.ok(title.x + title.width <= (await el('#app .close').boundingBox()).x);
+    await reachable();
+  };
 
   await page.goto(url);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  assert.deepEqual(await el('.launch strong').allTextContents(), ['Notes', 'Flag Quiz', 'Daily Riddles', 'Map Quiz']);
-  assert.deepEqual(await el('#backup-app option').allTextContents(), ['Notes', 'Flag Quiz', 'Daily Riddles', 'Map Quiz']);
+  const names = ['Notes', 'Flag Quiz', 'Daily Riddles', 'Map Quiz'];
+  assert.deepEqual(await el('.launch strong').allTextContents(), names);
+  assert.deepEqual(await el('#backup-app option').allTextContents(), names);
   const cdp = await context.newCDPSession(page);
   const manifest = await cdp.send('Page.getAppManifest');
   assert.deepEqual(manifest.errors, []);
   assert.equal(new URL(JSON.parse(manifest.data).start_url, manifest.url).href, url);
   assert.deepEqual((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors, []);
   for (const width of [1366, 768, 390, 320]) {
-    await page.setViewportSize({ width, height: 800 });
+    await page.setViewportSize({ width, height: width === 320 ? 400 : 800 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    for (const name of names) {
+      await open(name);
+      await appLayout();
+      if (width === 320 && name === 'Map Quiz') {
+        await el('#app').evaluate(e => e.scrollTop = e.scrollHeight);
+        assert.ok(await el('#app').evaluate(e => e.scrollTop > 0));
+        await appLayout();
+      }
+      await close();
+      await el('body > #status').waitFor();
+      assert.ok(await overlay.evaluate(e => {
+        const { right, bottom } = e.getBoundingClientRect();
+        return innerWidth - right <= 24 && innerHeight - bottom <= 24;
+      }));
+      await reachable();
+    }
   }
+  console.log('Passed full-screen apps, sticky header sync and floating home sync');
   await page.keyboard.press('/');
   assert.ok(await el('#query').evaluate(e => e === document.activeElement));
   await el('#query').fill('no match');
@@ -96,7 +127,7 @@ try {
   await el('#settings').evaluate(dialog => dialog.scrollTop = dialog.scrollHeight);
   await reachable();
   await click('Close settings');
-  await el('#app #status').waitFor();
+  await appLayout();
   assert.equal(await el('textarea').inputValue(), 'Draft');
   await close();
   await page.setViewportSize({ width: 320, height: 800 });
@@ -130,6 +161,9 @@ try {
   await page.reload();
   await status('Offline');
   assert.ok(await overlay.isHidden());
+  await open('Notes');
+  assert.ok(await el('#app > header > #status').isHidden());
+  await close();
   await context.setOffline(false);
   await cdp.send('Network.overrideNetworkState', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await click('Settings');

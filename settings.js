@@ -37,9 +37,13 @@ function setupOverlay() {
 
   // A native modal makes everything outside it inert. Settings can also open
   // over an app, so move the same button back when the top dialog closes.
+  const appHeader = $('app').querySelector('header');
   const observer = new MutationObserver(() => {
-    const host = $('settings').open ? $('settings') : document.querySelector('dialog[open]') || document.body;
-    if (overlay.parentElement !== host) host.append(overlay);
+    const modal = $('settings').open ? $('settings') : document.querySelector('dialog[open]');
+    const host = modal === $('app') ? appHeader : modal || document.body;
+    if (overlay.parentElement === host) return;
+    if (host === appHeader) host.prepend(overlay);
+    else host.append(overlay);
   });
   for (const modal of document.querySelectorAll('dialog')) {
     observer.observe(modal, { attributes: true, attributeFilter: ['open'] });

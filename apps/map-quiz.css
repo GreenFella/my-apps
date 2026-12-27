@@ -1,6 +1,4 @@
-/* Keep the map and controls within the hub dialog, above its sync overlay. */
-#app:has(.mq) { padding-block: 20px; }
-#app:has(.mq) header { margin-bottom: 14px; }
+#content:has(.mq-map) { padding-top: 4px; }
 .mq button, .mq-row, .mq-score, .mq-feedback, .mq-controls { display: flex; align-items: center; }
 .mq button { justify-content: center; min-height: 46px; gap: 8px; }
 .mq button svg { flex: none; width: 18px; height: 18px; }
@@ -40,7 +38,7 @@
 .mq-map {
   position: relative;
   width: 100%;
-  height: clamp(190px, 36dvh, 328px);
+  height: clamp(190px, 100dvh - 355px, min(120vw, 560px));
   overflow: hidden;
   background: #c5e8f5;
   border-radius: 18px;
@@ -94,9 +92,6 @@
   .mq-region.ghost:hover, .mq-choices button.ghost:hover { border-color: #77a189; background: #ecf7f0; }
 }
 @media (max-width: 520px), (max-height: 770px) {
-  #app:has(.mq) { padding: 15px; }
-  #app:has(.mq) header { margin-bottom: 10px; }
-  #app:has(.mq-map) header { margin-bottom: 2px; }
   .mq-heading { margin: 14px 0 9px; }
   .mq button .mq-scene { width: 66px; }
   .mq-regions button.mq-region { gap: 12px; padding: 6px 10px 6px 6px; }
@@ -118,9 +113,7 @@
   .mq-regions button.mq-region { gap: 9px; }
 }
 @media (max-height: 690px) {
-  #app:has(.mq) { padding-block: 11px; }
-  #app:has(.mq) header img { width: 34px; height: 34px; }
-  .mq-map { height: clamp(155px, 100dvh - 420px, 235px); }
+  .mq-map { height: clamp(155px, 100dvh - 330px, 360px); }
   .mq progress { margin-bottom: 10px; }
   .mq-prompt { margin: 2px 0; }
   .mq-choices button.ghost { min-height: 49px; }
@@ -136,12 +129,9 @@
   .mq-region strong { line-height: 1.25; }
   .mq-regions button.mq-region { line-height: 1.3; }
 }
-/* Let the place name, map and answer field share the reduced viewport when
-   a phone keyboard is open. Keep the native close button available. */
+/* Leave the map and answer field visible above the phone keyboard. */
 @media (max-height: 505px) and (max-width: 559px) {
-  #app:has(.mq-map) header { float: right; margin-left: 6px; }
-  #app:has(.mq-map) header img { display: none; }
-  #app:has(.mq-map) header h2, .mq:has(form) .mq-prompt h3 {
+  .mq:has(form) .mq-prompt h3 {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -149,7 +139,7 @@
     clip-path: inset(50%);
   }
   .mq-bar button.mq-back { min-height: 42px; }
-  .mq progress { clear: both; margin-bottom: 7px; }
+  .mq progress { margin-bottom: 7px; }
   .mq:has(form) .mq-map { height: clamp(128px, 100dvh - 228px, 226px); }
   .mq:has(form) .mq-bottom { display: flex; flex-direction: row-reverse; gap: 8px; margin-top: 8px; }
   .mq form { flex: 1; min-width: 0; align-items: center; }
@@ -159,9 +149,6 @@
 }
 /* A phone turned sideways has more room beside the map than below it. */
 @media (max-height: 505px) and (min-width: 560px) {
-  #app:has(.mq-map) { width: min(800px, 96vw); }
-  #app:has(.mq-map) header { margin: 0 0 0 10px; float: right; gap: 8px; }
-  #app:has(.mq-map) header :is(img, h2) { display: none; }
   .mq:has(.mq-map) { display: grid; grid-template-columns: 1.1fr minmax(0, 1fr); column-gap: 14px; align-items: center; }
   .mq-bar, .mq progress { grid-column: 1 / -1; }
   .mq .mq-map { height: clamp(146px, 100dvh - 167px, 300px); }

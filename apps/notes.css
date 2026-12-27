@@ -54,11 +54,23 @@
   text-overflow: ellipsis;
 }
 
+#content:has(.basic-editor) {
+  min-height: calc(100dvh - var(--bar-height));
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
 .basic-editor {
+  display: grid;
+  grid-template-rows: auto 1fr;
   margin-top: 16px;
   padding: 10px 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
+}
+
+.basic-editor textarea {
+  min-height: 120px;
 }
 
 .basic-editor input, .basic-editor textarea {
