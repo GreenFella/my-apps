@@ -1,6 +1,14 @@
 // Static stroke icons for hub controls.
+const cloud = '<path d="M6 19a5 5 0 0 1-.6-10A7 7 0 0 1 19 10a4.5 4.5 0 0 1-.5 9Z"/>';
 const shapes = {
-  cloud: '<path d="M6 18a5 5 0 0 1-.55-9.97A7 7 0 0 1 18.9 10 4 4 0 0 1 18 18Z"/>',
+  cloud,
+  synced: cloud + '<path d="m9 12 2.2 2.2 4-4.5"/>',
+  pending: cloud + '<path d="M12 15V9m-3 3 3-3 3 3"/>',
+  reconnect: cloud + '<path d="M12 9v6m-3-3h6"/>',
+  issue: cloud + '<path d="M12 8.5v3.2m0 3.3v.1"/>',
+  conflict: '<path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 9v4m0 4v.1"/>',
+  offline: '<path d="m3 3 18 18M9 5a7 7 0 0 1 10 5 4.5 4.5 0 0 1 2.7 6M6 9a5 5 0 0 0 0 10h11"/>',
+  syncing: '<path d="M21 5v6h-6M3 19v-6h6M4 8a9 9 0 0 1 17 3M3 13a9 9 0 0 0 17 3"/>',
   install: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/>',
   settings: '<path d="M10 2h4l.8 2.5 2.3 1.3 2.5-.5 2 3.4-1.7 2v2.6l1.7 2-2 3.4-2.5-.5-2.3 1.3L14 22h-4l-.8-2.5-2.3-1.3-2.5.5-2-3.4 1.7-2v-2.6l-1.7-2 2-3.4 2.5.5 2.3-1.3Z"/><circle cx="12" cy="12" r="3.4"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18"/>',

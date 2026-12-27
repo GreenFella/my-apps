@@ -46,6 +46,12 @@ try {
   const click = text => page.getByRole('button', { name: text, exact: true }).click();
   const status = label => page.waitForFunction(text => document.getElementById('status-text').textContent === text, label);
   const stored = () => page.evaluate(value => JSON.stringify(localStorage).includes(value), secret);
+  const overlay = el('#status');
+  // Playwright clicks scroll elements into view, so hit-test before clicking.
+  const reachable = async () => assert.ok(await overlay.evaluate(button => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  }));
 
   await page.goto(url);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -71,10 +77,28 @@ try {
   await click('All apps');
   console.log('Passed installability, layout, search and favorites');
 
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  assert.ok(await page.evaluate(() => window.scrollY > 0));
+  await reachable();
+  await open('Tasks');
+  await el('[aria-label="Task name"]').fill('Draft');
+  await el('#app #status').click();
+  await el('#settings #status').waitFor();
+  assert.ok(await el('#show-overlay').isChecked());
+  await el('#settings').evaluate(dialog => dialog.scrollTop = dialog.scrollHeight);
+  await reachable();
+  await click('Close settings');
+  await el('#app #status').waitFor();
+  assert.equal(await el('[aria-label="Task name"]').inputValue(), 'Draft');
+  await close();
+  await page.setViewportSize({ width: 320, height: 800 });
+
   await context.setOffline(true);
   await cdp.send('Network.overrideNetworkState', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await page.reload();
   await status('Offline');
+  await reachable();
   assert.equal(await el('#list').getAttribute('aria-pressed'), 'true');
   assert.equal(await el('.favorite[aria-pressed="true"]').count(), 1);
   assert.ok(await page.evaluate(() => [...document.images].every(i => !i.src || i.naturalWidth > 0)));
@@ -118,9 +142,16 @@ try {
   }
   console.log('Passed offline reload, all six apps and immediate persistence');
 
+  await click('Settings');
+  await el('#show-overlay').uncheck();
+  assert.ok(await overlay.isHidden());
+  await page.reload();
+  await status('Offline');
+  assert.ok(await overlay.isHidden());
   await context.setOffline(false);
   await cdp.send('Network.overrideNetworkState', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await click('Settings');
+  assert.ok(!await el('#show-overlay').isChecked());
   await el('#username').fill('grove-test');
   await el('#token').fill(secret);
   await el('#connect').click();
@@ -130,6 +161,9 @@ try {
   fail = false;
   await click('Sync now');
   await status('Synced');
+  assert.ok(await overlay.isHidden());
+  await el('#show-overlay').check();
+  await el('#settings #status').waitFor();
   assert.equal(new Set(puts).size, 6);
   assert.equal(puts.length, 6);
   const downloaded = page.waitForEvent('download');
@@ -190,6 +224,18 @@ try {
   assert.ok(await stored());
   await page.reload();
   await status('Synced');
+  await open('Notes');
+  await click('New note');
+  await el('textarea').fill('Sync inside Notes');
+  await status('Pending');
+  const before = puts.length;
+  await el('#app #status').click();
+  await status('Synced');
+  assert.deepEqual(puts.slice(before), ['notes']);
+  assert.equal(await el('#app[open] textarea').inputValue(), 'Sync inside Notes');
+  assert.ok(await el('#settings').isHidden());
+  await close();
+  console.log('Passed floating sync, mobile scrolling, settings and visibility preference');
   await click('Settings');
   await el('summary').click();
   await click('Disconnect');

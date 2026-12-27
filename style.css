@@ -43,7 +43,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 h1, h2, h3, p { margin: 0; }
 [data-icon] { display: inline-grid; place-items: center; flex-shrink: 0; }
 svg { width: 1em; height: 1em; display: block; }
-.top, .top nav, .brand, #status, .date, .search, .toolbar, .filters, .view, h2, .filters button, dialog header, .row {
+.top, .top nav, .brand, .date, .search, .toolbar, .filters, .view, h2, .filters button, dialog header, .row {
   display: flex;
   align-items: center;
 }
@@ -64,16 +64,49 @@ svg { width: 1em; height: 1em; display: block; }
   color: #3f5249;
 }
 #status {
-  gap: 8px;
-  font-size: .875rem;
-  font-weight: 550;
-  color: #345b48;
-  background: #e9f1e9;
-  border-radius: 40px;
-  padding: 8px 14px;
+  position: fixed;
+  z-index: 2;
+  right: calc(14px + env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  border: 1px solid #cfddd1;
+  background: #f5faf5;
+  box-shadow: 0 2px 10px #193e261f;
+  font-size: 23px;
 }
-#status.issue { background: #ffeed3; color: #884522; }
-#status [data-icon] { font-size: 18px; }
+#status :is([data-icon="cloud"], [data-icon="offline"]) { color: var(--muted); }
+#status :is([data-icon="pending"], [data-icon="reconnect"]) { color: #965b0f; }
+#status :is([data-icon="issue"], [data-icon="conflict"]) { color: #aa3825; }
+#status-text {
+  position: absolute;
+  right: calc(100% + 8px);
+  white-space: nowrap;
+  background: var(--ink);
+  color: white;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: .8rem;
+  opacity: 0;
+  pointer-events: none;
+}
+#status:focus-visible #status-text { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  #status [data-icon="syncing"] { animation: spin 1s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+body:has(#status:not([hidden])) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+@media (max-width: 680px) {
+  /* Leave the button clear of controls at the bottom of a tall dialog. */
+  dialog:has(> #status:not([hidden])) {
+    top: env(safe-area-inset-top);
+    bottom: calc(48px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 88px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
 .divider { width: 1px; height: 23px; margin: 0 10px; background: #d9e0d8; }
 .banner {
   min-height: 248px;
@@ -202,6 +235,7 @@ summary { cursor: pointer; color: var(--green); font-weight: 600; padding: 6px 0
 .actions > * { flex: 1 auto; }
 pre { max-height: 140px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--soft); padding: 12px; border-radius: 12px; font-size: .8rem; }
 @media (hover: hover) {
+  #status:hover #status-text { opacity: 1; }
   article:hover { transform: translateY(-3px); border-color: #bdd2bf; box-shadow: 0 7px 20px #193e2610; }
   article:hover .launch [data-icon] { color: var(--green); }
   .icon-button:hover, .filters button[aria-pressed="false"]:hover, #status:hover { background: #dfeadf; color: var(--green); }
@@ -233,10 +267,9 @@ pre { max-height: 140px; overflow: auto; white-space: pre-wrap; overflow-wrap: a
 }
 @media (max-width: 620px) {
   .top nav, .view { gap: 0; }
-  .top .divider, .toolbar .divider, kbd { display: none; }
+  .toolbar .divider, kbd { display: none; }
   .brand { font-size: 1.62rem; gap: 7px; }
   .brand img { width: 28px; height: 28px; }
-  #status { padding: 7px 10px; font-size: .78rem; gap: 6px; margin-right: 4px; }
   .banner {
     background-image: linear-gradient(#e3eddf 22%, #e3eddf00 52%), url('./assets/grove.webp');
     background-size: 100% 100%, auto 79%;
@@ -273,7 +306,7 @@ pre { max-height: 140px; overflow: auto; white-space: pre-wrap; overflow-wrap: a
 }
 @media (max-width: 375px) {
   .top nav .icon-button { width: 34px; }
-  #status [data-icon], .filters [data-icon] { display: none; }
+  .filters [data-icon] { display: none; }
   .filters button { padding: 7px; }
   #apps { gap: 8px; }
   .launch { padding: 13px; }

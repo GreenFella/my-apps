@@ -1,3 +1,5 @@
+import { icons } from './icons.js';
+
 const $ = id => document.getElementById(id);
 const stamp = ms => new Date(ms).toLocaleString();
 
@@ -15,8 +17,39 @@ function checked(action) {
   };
 }
 
+function setupOverlay() {
+  const overlay = $('status'), toggle = $('show-overlay');
+  const key = 'my-apps:sync-overlay';
+  function display(enabled) {
+    toggle.checked = enabled;
+    overlay.hidden = !enabled;
+  }
+  try { display(localStorage.getItem(key) !== 'off'); }
+  catch { display(true); }
+  toggle.onchange = () => {
+    display(toggle.checked);
+    try { localStorage.setItem(key, toggle.checked ? 'on' : 'off'); }
+    catch { report('Could not remember this preference. Check browser storage.'); }
+  };
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) display(event.newValue !== 'off');
+  });
+
+  // A native modal makes everything outside it inert. Settings can also open
+  // over an app, so move the same button back when the top dialog closes.
+  const observer = new MutationObserver(() => {
+    const host = $('settings').open ? $('settings') : document.querySelector('dialog[open]') || document.body;
+    if (overlay.parentElement !== host) host.append(overlay);
+  });
+  for (const modal of document.querySelectorAll('dialog')) {
+    observer.observe(modal, { attributes: true, attributeFilter: ['open'] });
+  }
+}
+
 export function initSettings(saves, apps) {
   const dialog = $('settings');
+  const overlay = $('status');
+  setupOverlay();
   const selected = () => $('backup-app').value;
   const name = id => apps.find(item => item.id === id).name;
   for (const item of apps) $('backup-app').add(new Option(item.name, item.id));
@@ -33,7 +66,11 @@ export function initSettings(saves, apps) {
     $('connect').textContent = status.connected ? 'Save and sync' : 'Connect and sync';
   }
 
-  $('status').onclick = $('settings-button').onclick = () => {
+  function openSettings() {
+    if (dialog.open) {
+      dialog.scrollTop = 0;
+      return;
+    }
     report();
     $('backup-message').textContent = '';
     const status = saves.status();
@@ -41,6 +78,12 @@ export function initSettings(saves, apps) {
     dialog.showModal();
     dialog.scrollTop = 0;
     update(status);
+  }
+  $('settings-button').onclick = openSettings;
+  overlay.onclick = () => {
+    const { connected, offline, conflicts } = saves.status();
+    if (!connected || offline || conflicts.length) return openSettings();
+    saves.sync();
   };
 
   dialog.addEventListener('close', () => {
@@ -149,12 +192,22 @@ export function initSettings(saves, apps) {
 
   function update(status) {
     const { connected, offline, syncing, username, pending, conflicts, lastSync, error } = status;
-    const label = conflicts.length ? 'Conflict' : offline ? 'Offline' : error ? 'Sync issue' :
-      !connected ? (username ? 'Reconnect' : 'Local only') : syncing ? 'Syncing…' :
-      pending.length ? 'Pending' : lastSync ? 'Synced' : 'Connected';
-    $('status-text').textContent = label;
-    $('status').classList.toggle('issue', !!(error || conflicts.length));
-    $('status').title = error || 'Sync and backups';
+    const [icon, label] = conflicts.length ? ['conflict', 'Conflict'] :
+      offline ? ['offline', 'Offline'] : syncing ? ['syncing', 'Syncing…'] :
+      error ? ['issue', 'Sync issue'] :
+      !connected ? (username ? ['reconnect', 'Reconnect'] : ['cloud', 'Local only']) :
+      pending.length ? ['pending', 'Pending'] :
+      lastSync ? ['synced', 'Synced'] : ['cloud', 'Connected'];
+    const action = conflicts.length ? 'Review conflicts' : offline ? 'View sync details' :
+      !connected ? 'Connect GitHub' : 'Sync now';
+    const symbol = overlay.querySelector('[data-icon]');
+    if (symbol.dataset.icon !== icon) {
+      symbol.dataset.icon = icon;
+      icons(overlay);
+    }
+    if ($('status-text').textContent !== label) $('status-text').textContent = label;
+    overlay.setAttribute('aria-label', label + ' · ' + action);
+    overlay.title = action;
     if (!dialog.open) return;
     $('sync').disabled = !connected || offline || syncing;
     const summary = [label];
