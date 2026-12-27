@@ -27,7 +27,7 @@ try {
     }
     if (path === '/repos/' + repo) return route.fulfill({ json: { private: true, full_name: repo } });
     const id = path.match(/^\/repos\/grove-test\/my-app-saves\/contents\/saves\/([a-z-]+)\.json$/)?.[1];
-    if (id !== 'notes') {
+    if (!['notes', 'flags'].includes(id)) {
       errors.push('unexpected GitHub sync target');
       return route.abort();
     }
@@ -58,8 +58,8 @@ try {
 
   await page.goto(url);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  assert.deepEqual(await el('.launch strong').allTextContents(), ['Notes']);
-  assert.deepEqual(await el('#backup-app option').allTextContents(), ['Notes']);
+  assert.deepEqual(await el('.launch strong').allTextContents(), ['Notes', 'Flag Quiz']);
+  assert.deepEqual(await el('#backup-app option').allTextContents(), ['Notes', 'Flag Quiz']);
   const cdp = await context.newCDPSession(page);
   const manifest = await cdp.send('Page.getAppManifest');
   assert.deepEqual(manifest.errors, []);
@@ -222,9 +222,82 @@ try {
   await click('Disconnect');
   await status('Local only');
   assert.ok(!await stored());
-  console.log('Passed memory-only and trusted-device token lifecycle');
-
   await click('Close settings');
+
+  console.log('Passed memory-only and trusted-device token lifecycle');
+  await open('Flag Quiz');
+  await click('Create 10 sections');
+  const groups = el('.fq-play');
+  assert.equal(await groups.count(), 10);
+  assert.deepEqual(await el('.fq-play small').allTextContents(), [...Array(9).fill('20 flags'), '17 flags']);
+  await groups.first().click();
+  await click('Check');
+  await click('Next');
+  const activeFlag = () => el('.fq-picture use').getAttribute('href');
+  const resumeFlag = await activeFlag();
+  await page.reload();
+  await open('Flag Quiz');
+  await groups.first().click();
+  assert.equal(await activeFlag(), resumeFlag);
+  await click('My sections');
+  await click('New section');
+  await page.getByRole('button', { name: /^All flags/ }).click();
+  assert.equal(await groups.count(), 11);
+  assert.equal(await el('.fq-play small').first().innerText(), '197 flags');
+  await click('New section');
+  await page.getByRole('button', { name: /^Custom section/ }).click();
+  await page.getByLabel('Section name').fill('World tour');
+  const countries = ['Japan', 'Canada', 'Brazil'];
+  for (const name of countries) {
+    await page.getByLabel('Search countries').fill(name);
+    await page.getByRole('checkbox', { name, exact: true }).check();
+  }
+  await page.reload();
+  await open('Flag Quiz');
+  assert.equal(await page.getByLabel('Section name').inputValue(), 'World tour');
+  assert.equal(await el('.fq-countries input:checked').count(), 3);
+  await click('Save section');
+  const section = el('#content button').filter({ hasText: 'World tour' });
+  await section.waitFor();
+  await context.setOffline(true);
+  await page.reload();
+  await open('Flag Quiz');
+  await section.click();
+  const answers = [];
+  for (let card = 0; card < 4; card++) {
+    await click('Check');
+    answers.push(await el('#content .fq-answer').innerText());
+    await click(card === 0 ? 'Again' : 'Next');
+  }
+  assert.deepEqual(answers.slice(0, 3).sort(), countries.toSorted());
+  assert.equal(answers[3], answers[0]);
+  await click('Practice again');
+  await click('Check');
+  assert.ok(countries.includes(await el('#content .fq-answer').innerText()));
+  await click('My sections');
+  await section.waitFor();
+  await close();
+  await context.setOffline(false);
+  const uploads = puts.length;
+  await click('Settings');
+  await el('#username').fill('grove-test');
+  await el('#token').fill(secret);
+  await el('#connect').click();
+  await status('Synced');
+  assert.deepEqual(puts.slice(uploads), ['flags']);
+  const saved = JSON.parse(Buffer.from(files.get('flags').content, 'base64').toString()).data;
+  const [custom, world, ...random] = saved.sections;
+  assert.equal(custom.rounds, 1);
+  assert.deepEqual(custom.flags, ['JP', 'CA', 'BR']);
+  assert.equal(world.flags.length, 197);
+  assert.deepEqual(random.flatMap(s => s.flags).sort(), world.flags.toSorted());
+  assert.equal(random[0].round.queue.length, 19);
+  assert.ok(resumeFlag.endsWith('#' + random[0].round.queue[0]));
+  await el('summary').click();
+  await click('Disconnect');
+  await click('Close settings');
+  console.log('Passed Flag Quiz sections, drafts, offline reload, grading, replay and sync');
+
   await open('Notes');
   await click('New note');
   const other = await context.newPage();

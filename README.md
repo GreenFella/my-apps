@@ -1,6 +1,16 @@
 # Grove · My apps
 
-A static personal app hub with Notes. Search with `/`, star favorites and switch between grid and list views. Layout and favorites belong to this browser. Each app saves its own progress.
+A static personal app hub with Notes and Flag Quiz. Search with `/`, star favorites and switch between grid and list views. Layout and favorites belong to this browser. Each app saves its own progress.
+
+## Flag Quiz
+
+Start with **Create 10 sections** to shuffle all 197 flags into nine groups of 20 and a final group of 17. You can change the group size first. **Custom section** lets you search for and select any countries. **All flags** creates one section containing the full collection. You can add more sections later without changing the ones you saved.
+
+Open any section, guess the country and tap **Check**. Choose **Next** if you got it right or **Again** to see the flag after up to three other cards. The last remaining flag repeats immediately if you miss it. Finish a round and choose **Practice again** to shuffle the same countries into a new order.
+
+Grove saves your sections, unfinished custom selection and progress on this device. Reopen any section to resume. Use the pencil to rename, edit or delete it. Connecting GitHub also syncs the quiz separately in `saves/flags.json`.
+
+The offline collection covers the 193 UN member states, Palestine, Vatican City, Kosovo and Taiwan. It uses the Afghan tricolor displayed at the UN and the civil flags of Bolivia, Costa Rica and Peru. See the [flag artwork credits and licenses](assets/countries-LICENSE.txt).
 
 ## Publish on GitHub Pages
 
@@ -58,4 +68,4 @@ cp tests/browser.mjs "$tools_dir/"
 node "$tools_dir/browser.mjs"
 ```
 
-To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, Notes editing, token handling, upload failures, conflicts and recovery.
+To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, Notes editing, Flag Quiz sections and practice, token handling, upload failures, conflicts and recovery.
