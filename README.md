@@ -1,6 +1,6 @@
 # Grove · My apps
 
-A static personal app hub with Notes and Flag Quiz. Search with `/`, star favorites and switch between grid and list views. Layout and favorites belong to this browser. Each app saves its own progress.
+A static personal app hub with Notes, Flag Quiz and Daily Riddles. Search with `/`, star favorite apps and switch between grid and list views. The home screen layout and starred apps belong to this browser. Each app saves its own progress.
 
 ## Flag Quiz
 
@@ -11,6 +11,14 @@ Open any section, guess the country and tap **Check**. Choose **Next** if you go
 Grove saves your sections, unfinished custom selection and progress on this device. Reopen any section to resume. Use the pencil to rename, edit or delete it. Connecting GitHub also syncs the quiz separately in `saves/flags.json`.
 
 The offline collection covers the 193 UN member states, Palestine, Vatican City, Kosovo and Taiwan. It uses the Afghan tricolor displayed at the UN and the civil flags of Bolivia, Costa Rica and Peru. See the [flag artwork credits and licenses](assets/countries-LICENSE.txt).
+
+## Daily Riddles
+
+**Today** gives you three riddles each local calendar day. Think of an answer, use up to two hints, then choose **Show answer** and mark **Got it** or **Missed it**. Finish all three to extend your streak, even if you missed some.
+
+**Practice** lets you keep playing. It shares your history with the daily challenge so both can offer untried riddles first. Star a riddle to keep it in **Library**, where you can also retry misses until you get them right. **Stats** shows your streaks, accuracy and how much of the collection you’ve tried.
+
+All 720 riddles are bundled for offline play. See the [riddle credits and license](assets/riddles-LICENSE.txt). Progress, including favorites, saves locally and can sync to `saves/riddles.json`. To expand the [collection](apps/riddle-bank.js), append entries at the end. Saved IDs depend on the order of existing entries.
 
 ## Publish on GitHub Pages
 
@@ -68,4 +76,4 @@ cp tests/browser.mjs "$tools_dir/"
 node "$tools_dir/browser.mjs"
 ```
 
-To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, Notes editing, Flag Quiz sections and practice, token handling, upload failures, conflicts and recovery.
+To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, Notes editing, Flag Quiz sections, Daily Riddles challenges and practice, token handling, upload failures, conflicts and recovery.

@@ -27,7 +27,7 @@ try {
     }
     if (path === '/repos/' + repo) return route.fulfill({ json: { private: true, full_name: repo } });
     const id = path.match(/^\/repos\/grove-test\/my-app-saves\/contents\/saves\/([a-z-]+)\.json$/)?.[1];
-    if (!['notes', 'flags'].includes(id)) {
+    if (!['notes', 'flags', 'riddles'].includes(id)) {
       errors.push('unexpected GitHub sync target');
       return route.abort();
     }
@@ -58,8 +58,8 @@ try {
 
   await page.goto(url);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  assert.deepEqual(await el('.launch strong').allTextContents(), ['Notes', 'Flag Quiz']);
-  assert.deepEqual(await el('#backup-app option').allTextContents(), ['Notes', 'Flag Quiz']);
+  assert.deepEqual(await el('.launch strong').allTextContents(), ['Notes', 'Flag Quiz', 'Daily Riddles']);
+  assert.deepEqual(await el('#backup-app option').allTextContents(), ['Notes', 'Flag Quiz', 'Daily Riddles']);
   const cdp = await context.newCDPSession(page);
   const manifest = await cdp.send('Page.getAppManifest');
   assert.deepEqual(manifest.errors, []);
@@ -297,6 +297,75 @@ try {
   await click('Disconnect');
   await click('Close settings');
   console.log('Passed Flag Quiz sections, drafts, offline reload, grading, replay and sync');
+
+  await context.setOffline(true);
+  await page.reload();
+  await open('Daily Riddles');
+  const question = () => el('.rd-question').textContent();
+  const firstRiddle = await question();
+  await click('Favorite riddle');
+  await click('Hint');
+  await click('Hint 2');
+  const hints = await el('.rd-reveal p').allTextContents();
+  assert.equal(hints.length, 2);
+  assert.ok(await el('#app').evaluate(e => e.scrollWidth <= e.clientWidth));
+  await page.reload();
+  await open('Daily Riddles');
+  assert.equal(await question(), firstRiddle);
+  assert.deepEqual(await el('.rd-reveal p').allTextContents(), hints);
+  assert.equal(await el('.rd-star').getAttribute('aria-pressed'), 'true');
+  await click('Show answer');
+  const solution = await el('.rd-reveal p').textContent();
+  await close();
+  await open('Daily Riddles');
+  assert.equal(await el('.rd-reveal p').textContent(), solution);
+  await click('Missed it');
+  for (let i = 0; i < 2; i++) {
+    await click('Show answer');
+    await click('Got it');
+  }
+  assert.match(await el('.rd-complete').innerText(), /2 of 3 correct · 1-day streak/);
+  const today = await el('.rd summary').allTextContents();
+  assert.equal(new Set(today).size, 3);
+  await click('Keep practicing');
+  const nextRiddle = await question();
+  assert.ok(!today.includes(nextRiddle));
+  await click('Library');
+  assert.equal(await el('.rd summary').textContent(), firstRiddle);
+  await click('Retry missed');
+  assert.equal(await question(), firstRiddle);
+  await click('Show answer');
+  await click('Got it');
+  assert.ok(await el('.rd-retry button').isDisabled());
+  await click('Stats');
+  assert.deepEqual(await el('.rd-grid strong').allTextContents(), ['1 day', '1 day', '4', '75%']);
+  await reachable();
+  await page.reload();
+  await open('Daily Riddles');
+  await el('.rd-complete').waitFor();
+  await click('Practice');
+  assert.equal(await question(), nextRiddle);
+  await click('Show answer');
+  await click('Missed it');
+  await close();
+  await context.setOffline(false);
+  const beforeRiddles = puts.length;
+  await click('Settings');
+  await el('#username').fill('grove-test');
+  await el('#token').fill(secret);
+  await el('#connect').click();
+  await status('Synced');
+  assert.deepEqual(puts.slice(beforeRiddles), ['riddles']);
+  const progress = JSON.parse(Buffer.from(files.get('riddles').content, 'base64').toString()).data;
+  assert.deepEqual(progress.today.results, [false, true, true]);
+  assert.deepEqual(progress.favorites, [progress.today.ids[0]]);
+  assert.equal(progress.missed.length, 1);
+  assert.equal(progress.attempts, 5);
+  assert.ok(!JSON.stringify(progress).includes(firstRiddle));
+  await el('summary').click();
+  await click('Disconnect');
+  await click('Close settings');
+  console.log('Passed offline Daily Riddles, hints, favorites, retry, practice, statistics and sync');
 
   await open('Notes');
   await click('New note');
