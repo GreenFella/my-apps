@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="Grove, a personal collection of small, offline-friendly apps.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Grove · My apps</title>
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" href="./assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./apps/basics.css">
+  <link rel="stylesheet" href="./apps/tools.css">
+  <script type="module" src="./hub.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="./assets/logo.svg" alt="" width="34" height="34">Grove</a>
+    <nav aria-label="Hub controls">
+      <button id="status" title="Sync and backups" aria-haspopup="dialog">
+        <span data-icon="cloud"></span><span id="status-text" aria-live="polite">Local only</span>
+      </button>
+      <span class="divider"></span>
+      <button id="install" class="icon-button" aria-label="Install Grove" title="Install Grove" data-icon="install"></button>
+      <button id="settings-button" class="icon-button" aria-label="Settings" title="Settings" data-icon="settings"></button>
+    </nav>
+  </header>
+  <main>
+    <section class="banner" aria-labelledby="greeting">
+      <div class="date"><span data-icon="calendar"></span><time id="today"></time></div>
+      <h1 id="greeting">Welcome back</h1>
+      <label class="search">
+        <span data-icon="search"></span>
+        <input type="search" id="query" placeholder="Search apps…" aria-label="Search apps" autocomplete="off" aria-keyshortcuts="/">
+        <kbd>/</kbd>
+      </label>
+    </section>
+    <section aria-labelledby="library">
+      <div class="toolbar">
+        <h2 id="library">My apps <span id="count" aria-live="polite"></span></h2>
+        <div class="filters" role="group" aria-label="Filter apps">
+          <button id="all" aria-pressed="true">All apps</button>
+          <button id="favorites" aria-pressed="false"><span data-icon="star"></span>Favorites</button>
+        </div>
+        <span class="divider"></span>
+        <div class="view" role="group" aria-label="View">
+          <button class="icon-button" id="grid" data-icon="grid" aria-label="Grid view" title="Grid view" aria-pressed="true"></button>
+          <button class="icon-button" id="list" data-icon="list" aria-label="List view" title="List view" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div id="apps"></div>
+      <div id="empty" hidden>
+        <p></p>
+        <button id="reset">Show all apps</button>
+      </div>
+    </section>
+    <noscript>Enable JavaScript to use your apps.</noscript>
+    <p id="notice" role="alert" hidden></p>
+  </main>
+  <template id="card">
+    <article>
+      <button class="launch">
+        <img width="64" height="64" alt="">
+        <span class="copy"><strong></strong><span class="description"></span></span>
+        <span data-icon="arrow"></span>
+      </button>
+      <button class="favorite icon-button" data-icon="star"></button>
+    </article>
+  </template>
+  <dialog id="app" aria-labelledby="app-title">
+    <header>
+      <img alt="" width="44" height="44">
+      <h2 id="app-title"></h2>
+      <button class="icon-button close" data-icon="close" aria-label="Close app"></button>
+    </header>
+    <p id="save-error" class="warning" role="alert" hidden></p>
+    <div id="content"></div>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <header>
+      <h2 id="settings-title">Settings</h2>
+      <button class="icon-button close" data-icon="close" aria-label="Close settings"></button>
+    </header>
+    <section>
+      <div class="row">
+        <h3>GitHub sync</h3>
+        <button id="sync">Sync now</button>
+      </div>
+      <p id="summary" role="status"></p>
+      <p id="sync-error" class="warning" role="alert" hidden></p>
+      <div id="conflicts"></div>
+      <details id="connection">
+        <summary>Connect GitHub</summary>
+        <p>Sync this device’s apps every minute while Grove is open. Create a private <b>my-app-saves</b> repository with a README. Give a fine-grained token <b>Contents: Read and write</b> for that repository only.</p>
+        <form autocomplete="off" id="credentials">
+          <label>GitHub username<input id="username" autocapitalize="off" spellcheck="false" required maxlength="39"></label>
+          <label>Fine-grained access token<input id="token" type="password" autocomplete="off" spellcheck="false"></label>
+          <label class="trust"><input type="checkbox" id="trusted" aria-describedby="risk">Remember token on this trusted device</label>
+          <small id="risk">By default the token stays in memory until you reload or close this page. Remembering it stores it unencrypted. Anyone with access to this browser or scripts on this site, including other projects on the same GitHub Pages origin, could read it.</small>
+          <div class="row">
+            <button id="connect">Connect and sync</button>
+            <button type="button" class="danger" id="disconnect">Disconnect</button>
+          </div>
+        </form>
+      </details>
+    </section>
+    <section>
+      <h3>Backups</h3>
+      <p>Download progress or restore one app at a time. Backups contain personal data. Keep them private.</p>
+      <label>App<select id="backup-app"></select></label>
+      <div class="row actions">
+        <button id="download" class="secondary">Download backup</button>
+        <button id="import" class="secondary">Restore file</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <label>Recent local snapshots<select id="snapshots"></select></label>
+      <button class="secondary" id="restore">Restore snapshot</button>
+      <p id="backup-message" role="status"></p>
+    </section>
+    <p id="settings-error" class="warning" role="alert" hidden></p>
+  </dialog>
+  <dialog id="install-help" aria-labelledby="install-title">
+    <header>
+      <h2 id="install-title">Install Grove</h2>
+      <button class="icon-button close" data-icon="close" aria-label="Close instructions"></button>
+    </header>
+    <p>Open this site in your browser while online, then add it to your home screen or desktop.</p>
+    <p><b>iPhone or iPad</b> · In Safari, tap Share and choose Add to Home Screen.</p>
+    <p><b>Android or desktop</b> · Open the browser menu and choose Install app or Add to Home screen if available. In Safari on Mac, choose File → Add to Dock.</p>
+    <p id="offline-state" role="status">Preparing offline files…</p>
+  </dialog>
+</body>
+</html>

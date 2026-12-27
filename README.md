@@ -1,1 +1,60 @@
-# my-apps
+# Grove · My apps
+
+A static personal app hub with Notes, Tasks, Focus Timer, Habit Tracker, Bookmarks and Expenses (USD). Search with `/`, star favorites and switch between grid and list views. Layout and favorites belong to this browser. Each app saves its own progress.
+
+## Publish on GitHub Pages
+
+1. Commit these files to the root of `GreenFella/my-apps` and push to `main`.
+2. In **Settings → Pages → Build and deployment**, select **Deploy from a branch**, **main**, **/ (root)** and save. Use HTTPS. The included `.nojekyll` serves the files unchanged.
+3. After deployment, open [Grove](https://greenfella.github.io/my-apps/) online once. The download button opens installation or browser-specific instructions. The browser may require additional visits before offering installation.
+
+No runtime packages, build, secrets in repository settings or extra servers are needed. Assume the site and repository files are public. Never add personal data or credentials to them.
+
+## Optional cloud saves
+
+1. Under your own GitHub username, create a **private** repository named **my-app-saves** and initialize it with a README. Use an ordinary writable default branch.
+2. In GitHub **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, create an expiring token for **only** that repository. Grant **Contents → Read and write**. Leave other permissions at their defaults.
+3. In Grove, open the cloud badge or **Settings**. Enter your username and token, then select **Connect and sync**. Connecting syncs all local progress with that account. Only connect accounts you own and trust.
+
+The username stays on the device. By default the token lives in memory and must be entered again after reloading or closing the page. The optional trusted-device setting stores it **unencrypted** in localStorage. Anyone with access to the browser profile or scripts on the same origin, including other projects at the same github.io hostname, may be able to read it. Use a dedicated origin when possible. Use **Manage connection → Disconnect** to forget it, or uncheck persistence and save to keep it only in memory. Revoke exposed tokens in GitHub. Disconnecting leaves local progress and backups on the device.
+
+## Sync and recovery
+
+- Edits save immediately to browser storage, even offline. With a token, Grove checks the private repository on connection, on startup, when back online and roughly once a minute while open. Background browser throttling can delay this. **Sync now** runs a manual check. Failed batches back off automatically. Closing the app leaves pending changes stored locally.
+- Each batch checks remote revisions, downloads clean changes and writes only changed or missing files, one at a time, under `saves/<app-id>.json`. GitHub keeps commit history. Missing files with local data are recreated. Uploads use the [Contents API](https://docs.github.com/en/rest/repos/contents) and are limited to 1 MiB per app. Keep saves small. If a sync fails, check the badge for details.
+- When both versions change, open the badge to compare them. **Keep device** queues the local copy against the reviewed GitHub revision. **Use GitHub** adopts the cloud copy. The other version goes into recent local snapshots. Reopen an editor if another tab or device changed its data.
+- In **Settings → Backups**, choose an app. Download its JSON before major changes or moving devices. Restore a matching file or select a recent local snapshot. Restores are local edits and sync when connected. Snapshots retain up to five prior versions per app, taken before replacements and periodically during editing. Backup files contain personal progress in plain text. Store them privately.
+- Browser storage is finite, local to a browser profile and origin, and can be cleared or evicted. Private browsing or mobile installations can have separate storage. Keep independent backups. If a local write fails, copy unsaved text before leaving and free space without clearing Grove’s data.
+
+## Development
+
+Serve the project from its **parent** directory to test the same subpath as GitHub Pages. In a local checkout named `my-apps`, run:
+
+```sh
+cd ..
+python3 -m http.server 8133 --bind 127.0.0.1
+```
+
+Open the local server at port 8133 with path `/my-apps/`. Service workers require HTTPS or localhost. For a release, bump the cache version in `sw.js`. The new worker installs the full shell and activates after old tabs close. Reopen Grove to use the update. Do not clear browser storage to update the app.
+
+Follow [AGENTS.md](AGENTS.md) and [the working template](apps/template.js) to add apps. The shared save interface and GitHub integration live in [saves.js](saves.js). DM Sans and Fraunces are bundled locally with their SIL Open Font Licenses in assets.
+
+## Tests
+
+Run from the project directory with Node.js 24. Tests use simulated GitHub responses and generated stand-ins for credentials. They never need a personal token.
+
+```sh
+node --test tests/*.test.mjs
+```
+
+For the optional end-to-end suite, leave the local server running. Install Playwright as a development tool outside the project. This example uses a temporary directory.
+
+```sh
+tools_dir=$(mktemp -d)
+npm install --prefix "$tools_dir" playwright
+"$tools_dir/node_modules/.bin/playwright" install chromium
+cp tests/browser.mjs "$tools_dir/"
+node "$tools_dir/browser.mjs"
+```
+
+To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, all six apps, token handling, upload failures, conflicts and recovery.
