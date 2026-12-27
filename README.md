@@ -1,6 +1,6 @@
 # Grove · My apps
 
-A static personal app hub with Notes, Flag Quiz and Daily Riddles. Search with `/`, star favorite apps and switch between grid and list views. The home screen layout and starred apps belong to this browser. Each app saves its own progress.
+A static personal app hub with Notes, Flag Quiz, Daily Riddles and Map Quiz. Search with `/`, star favorite apps and switch between grid and list views. The home screen layout and starred apps belong to this browser. Each app saves its own progress.
 
 ## Flag Quiz
 
@@ -19,6 +19,14 @@ The offline collection covers the 193 UN member states, Palestine, Vatican City,
 **Practice** lets you keep playing. It shares your history with the daily challenge so both can offer untried riddles first. Star a riddle to keep it in **Library**, where you can also retry misses until you get them right. **Stats** shows your streaks, accuracy and how much of the collection you’ve tried.
 
 All 720 riddles are bundled for offline play. See the [riddle credits and license](assets/riddles-LICENSE.txt). Progress, including favorites, saves locally and can sync to `saves/riddles.json`. To expand the [collection](apps/riddle-bank.js), append entries at the end. Saved IDs depend on the order of existing entries.
+
+## Map Quiz
+
+Pick **Multiple choice** or **Type a name**, then choose a region. Identify the orange country under the pin. Use **Region** for a wider view, **Focus** to return and **+** or **−** to zoom. For small countries the circular close-up shows the outline of the country or the island group nearest the pin. Typed answers accept common alternatives such as “UK” and “Ivory Coast” and ignore accents, punctuation and capitalization.
+
+Each round shuffles a region and shows each country once. A guess or **Skip** reveals the name and flag. Tap **Next country** to move on. At the end you can retry the ones you missed or play the full region again. Tap the region name above the map to switch sections or change how you answer. Each region keeps its own position and best full-round score. Progress saves locally and can sync to `saves/map-quiz.json`.
+
+The 197 countries from Flag Quiz are divided into Europe (45), North America including Central America (10), South America (12), Asia (49), Africa (54), Oceania (14) and the Caribbean (13). Russia is in Europe. Türkiye and Cyprus are in Asia. The [Natural Earth maps](assets/map-LICENSE.txt) are bundled for offline use.
 
 ## Publish on GitHub Pages
 
@@ -76,4 +84,4 @@ cp tests/browser.mjs "$tools_dir/"
 node "$tools_dir/browser.mjs"
 ```
 
-To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, Notes editing, Flag Quiz sections, Daily Riddles challenges and practice, token handling, upload failures, conflicts and recovery.
+To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, Notes editing, Flag Quiz sections, Daily Riddles challenges and practice, Map Quiz pins and answers, token handling, upload failures, conflicts and recovery.

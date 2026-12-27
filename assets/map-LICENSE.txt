@@ -1,0 +1,19 @@
+Grove Map Quiz
+
+assets/map-shapes.json is derived from Natural Earth 1:50m Admin 0 Countries and Lakes
+and 1:10m Admin 0 Countries,
+version 5.1.2. Natural Earth data is in the public domain.
+
+https://www.naturalearthdata.com/about/terms-of-use/
+https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson
+ne_50m_admin_0_countries.geojson
+ne_50m_lakes.geojson
+ne_10m_admin_0_countries.geojson
+
+The outlines are simplified and projected with the Miller cylindrical projection.
+The quiz uses Grove's country codes, including XK for Kosovo. Northern Cyprus and
+Somaliland are shown with Cyprus and Somalia respectively. Other territories appear
+as geographic context. Borders are generalized for practice at small screen sizes.
+
+The circular detail views use 1:10m shapes. For widely scattered archipelagos,
+the detail may show only the main island or island group near the pin.

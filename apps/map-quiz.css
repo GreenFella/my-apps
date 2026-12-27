@@ -1,0 +1,176 @@
+/* Keep the map and controls within the hub dialog, above its sync overlay. */
+#app:has(.mq) { padding-block: 20px; }
+#app:has(.mq) header { margin-bottom: 14px; }
+.mq button, .mq-row, .mq-score, .mq-feedback, .mq-controls { display: flex; align-items: center; }
+.mq button { justify-content: center; min-height: 46px; gap: 8px; }
+.mq button svg { flex: none; width: 18px; height: 18px; }
+.mq h3 { line-height: 1.26; }
+.mq small { display: block; color: var(--muted); font-size: .84rem; font-weight: 450; }
+.mq .mq-row { justify-content: space-between; gap: 6px; }
+.mq .mq-modes, .mq-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mq .mq-modes { background: var(--soft); padding: 4px; border-radius: 14px; }
+.mq-modes button.ghost { padding: 6px 2px; min-height: 40px; font-size: .87rem; gap: 6px; }
+.mq-modes button[aria-pressed="true"] { color: var(--green); background: white; box-shadow: 0 1px 4px #18442820; border-radius: 10px; }
+.mq-modes button svg { width: 16px; height: 16px; }
+.mq-heading { margin: 20px 0 10px; }
+.mq-region strong { display: block; font-size: 1.05rem; font-weight: 665; letter-spacing: -.02em; }
+.mq-regions button.mq-region {
+  width: 100%;
+  text-align: left;
+  padding: 7px 14px 7px 7px;
+  border-radius: 15px;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 3px #1a342306;
+}
+.mq-region + .mq-region { margin-top: 8px; }
+.mq button .mq-scene { width: 74px; height: auto; aspect-ratio: 88/64; border-radius: 10px; }
+.mq-region svg:last-child { color: #657e71; margin-left: auto; }
+.mq-regions .mq-active { border-color: #9ac3ae; background: #f4faf6; }
+.mq-active small, .mq-active svg:last-child { color: var(--green); font-weight: 600; }
+.mq-bar { font-size: .88rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.mq-bar button.mq-back { margin-left: -6px; padding: 4px 6px 4px 0; gap: 2px; color: var(--green); font-size: 1rem; }
+.mq-bar .mq-position { margin-left: auto; color: var(--muted); }
+.mq-bar .mq-score { gap: 3px; border-radius: 99px; margin-left: 6px; color: var(--green); background: #e7f5eb; padding: 4px 10px 4px 7px; }
+.mq-score svg { width: 17px; height: 17px; stroke-width: 2.5; }
+.mq progress { height: 6px; display: block; width: 100%; accent-color: var(--green); border: 0; border-radius: 6px; overflow: hidden; background: var(--soft); margin: 0 0 14px; }
+.mq progress::-webkit-progress-bar { background: var(--soft); }
+.mq progress::-webkit-progress-value { border-radius: 6px; background: var(--green); }
+.mq-map {
+  position: relative;
+  width: 100%;
+  height: clamp(190px, 36dvh, 328px);
+  overflow: hidden;
+  background: #c5e8f5;
+  border-radius: 18px;
+}
+.mq-map canvas { display: block; height: 100%; width: 100%; }
+.mq-controls { position: absolute; inset: auto 8px 8px; gap: 3px; }
+.mq-controls button.ghost {
+  background: #fff;
+  color: #284957;
+  box-shadow: 0 1px 6px #203c5426;
+  padding: 0;
+  min-width: 42px;
+  min-height: 42px;
+}
+.mq-controls button.ghost:first-child { font-size: .82rem; margin-right: auto; padding-inline: 11px; gap: 6px; }
+.mq-controls button:nth-child(2) { border-radius: 12px 4px 4px 12px; }
+.mq-controls button:last-child { border-radius: 4px 12px 12px 4px; }
+.mq-controls button:disabled { opacity: .76; color: #65777d; }
+.mq-loading { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 15px; }
+.mq-prompt { margin: 6px 0; }
+.mq-prompt button.mq-skip { color: var(--muted); font-size: .88rem; gap: 3px; padding: 0 4px; }
+.mq-choices { gap: 10px; }
+.mq-choices button.ghost {
+  border-radius: 14px;
+  background: #f7faf7;
+  border: 1px solid #ceded3;
+  box-shadow: 0 2px #deebe2;
+  font-size: .985rem;
+  line-height: 1.22;
+  min-height: 58px;
+  padding: 10px 6px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #1e4634;
+}
+.mq form { display: flex; gap: 8px; }
+.mq form input { width: 100%; min-width: 0; }
+.mq .mq-feedback { gap: 16px; margin: 15px 0 12px; border-radius: 16px; padding: 14px 16px; background: #eaf6ed; min-height: 94px; }
+.mq-feedback svg { flex: none; width: 56px; height: 40px; filter: drop-shadow(0 1px 2px #1c342021); }
+.mq-feedback small { font-weight: 700; color: var(--green); }
+.mq-feedback strong { display: block; font-weight: 650; line-height: 1.12; font-size: 1.22rem; letter-spacing: -.025em; margin-block: 3px; }
+.mq-feedback span { font-size: .87rem; overflow-wrap: anywhere; }
+.mq .mq-miss { background: #fff2e7; }
+.mq .mq-miss small { color: #a13f18; }
+.mq button.mq-next, .mq-again button { width: 100%; font-size: 1rem; min-height: 50px; }
+.mq-results { text-align: center; background: #eff6f2; border-radius: 20px; padding: 24px 16px; }
+.mq-results .mq-scene { width: 136px; height: auto; aspect-ratio: 88/64; border-radius: 16px; margin: 0 auto 18px; }
+.mq-results strong { display: block; font: 550 1.85rem/1.12 Fraunces, Georgia, serif; letter-spacing: -.045em; color: #185337; margin-block: 6px; }
+.mq-again { display: grid; margin-top: 16px; gap: 10px; }
+@media (hover: hover) {
+  .mq-region.ghost:hover, .mq-choices button.ghost:hover { border-color: #77a189; background: #ecf7f0; }
+}
+@media (max-width: 520px), (max-height: 770px) {
+  #app:has(.mq) { padding: 15px; }
+  #app:has(.mq) header { margin-bottom: 10px; }
+  #app:has(.mq-map) header { margin-bottom: 2px; }
+  .mq-heading { margin: 14px 0 9px; }
+  .mq button .mq-scene { width: 66px; }
+  .mq-regions button.mq-region { gap: 12px; padding: 6px 10px 6px 6px; }
+  .mq-region + .mq-region { margin-top: 7px; }
+  .mq-region strong { font-size: 1rem; }
+  .mq-choices { gap: 9px; }
+  .mq-choices button.ghost { font-size: .93rem; }
+  .mq-feedback strong { font-size: 1.1rem; }
+  .mq .mq-feedback { padding: 12px; gap: 12px; }
+}
+@media (max-width: 365px) {
+  .mq .mq-modes { grid-template-columns: 1.1fr 1fr; }
+  .mq-modes button.ghost { font-size: .79rem; gap: 4px; }
+  .mq small { font-size: .77rem; }
+  .mq h3, .mq-bar button.mq-back { font-size: 1rem; }
+  .mq-choices button.ghost { font-size: .87rem; padding: 6px 4px; }
+  .mq-region strong { font-size: .95rem; }
+  .mq button .mq-scene { width: 58px; }
+  .mq-regions button.mq-region { gap: 9px; }
+}
+@media (max-height: 690px) {
+  #app:has(.mq) { padding-block: 11px; }
+  #app:has(.mq) header img { width: 34px; height: 34px; }
+  .mq-map { height: clamp(155px, 100dvh - 420px, 235px); }
+  .mq progress { margin-bottom: 10px; }
+  .mq-prompt { margin: 2px 0; }
+  .mq-choices button.ghost { min-height: 49px; }
+}
+@media (min-width: 521px) and (max-height: 830px) {
+  .mq-regions .mq-scene { max-width: 70px; }
+}
+@media (max-height: 700px) {
+  .mq-regions button.mq-region { padding-block: 4px; }
+  .mq-region + .mq-region { margin-top: 5px; }
+  .mq-regions .mq-scene { max-width: 56px; }
+  .mq-heading { margin-block: 10px 7px; }
+  .mq-region strong { line-height: 1.25; }
+  .mq-regions button.mq-region { line-height: 1.3; }
+}
+/* Let the place name, map and answer field share the reduced viewport when
+   a phone keyboard is open. Keep the native close button available. */
+@media (max-height: 505px) and (max-width: 559px) {
+  #app:has(.mq-map) header { float: right; margin-left: 6px; }
+  #app:has(.mq-map) header img { display: none; }
+  #app:has(.mq-map) header h2, .mq:has(form) .mq-prompt h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .mq-bar button.mq-back { min-height: 42px; }
+  .mq progress { clear: both; margin-bottom: 7px; }
+  .mq:has(form) .mq-map { height: clamp(128px, 100dvh - 228px, 226px); }
+  .mq:has(form) .mq-bottom { display: flex; flex-direction: row-reverse; gap: 8px; margin-top: 8px; }
+  .mq form { flex: 1; min-width: 0; align-items: center; }
+  .mq form input { padding-inline: 8px; font-size: 1rem; }
+  .mq form button { padding-inline: 10px; }
+  .mq:has(form) .mq-skip svg { display: none; }
+}
+/* A phone turned sideways has more room beside the map than below it. */
+@media (max-height: 505px) and (min-width: 560px) {
+  #app:has(.mq-map) { width: min(800px, 96vw); }
+  #app:has(.mq-map) header { margin: 0 0 0 10px; float: right; gap: 8px; }
+  #app:has(.mq-map) header :is(img, h2) { display: none; }
+  .mq:has(.mq-map) { display: grid; grid-template-columns: 1.1fr minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .mq-bar, .mq progress { grid-column: 1 / -1; }
+  .mq .mq-map { height: clamp(146px, 100dvh - 167px, 300px); }
+  .mq-bar button.mq-back, .mq-prompt button.mq-skip { min-height: 40px; }
+  .mq-prompt { margin: 0 0 4px; }
+  .mq-prompt h3 { font-size: .98rem; }
+  .mq-choices { gap: 8px; }
+  .mq-choices button.ghost { padding: 5px; font-size: .86rem; min-height: 46px; }
+  .mq .mq-feedback { margin: 0 0 10px; padding: 10px; gap: 8px; min-height: 76px; }
+  .mq .mq-feedback svg { width: 38px; }
+  .mq form button { padding-inline: 10px; }
+}

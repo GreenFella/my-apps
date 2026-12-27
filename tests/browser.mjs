@@ -27,7 +27,7 @@ try {
     }
     if (path === '/repos/' + repo) return route.fulfill({ json: { private: true, full_name: repo } });
     const id = path.match(/^\/repos\/grove-test\/my-app-saves\/contents\/saves\/([a-z-]+)\.json$/)?.[1];
-    if (!['notes', 'flags', 'riddles'].includes(id)) {
+    if (!['notes', 'flags', 'riddles', 'map-quiz'].includes(id)) {
       errors.push('unexpected GitHub sync target');
       return route.abort();
     }
@@ -58,8 +58,8 @@ try {
 
   await page.goto(url);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  assert.deepEqual(await el('.launch strong').allTextContents(), ['Notes', 'Flag Quiz', 'Daily Riddles']);
-  assert.deepEqual(await el('#backup-app option').allTextContents(), ['Notes', 'Flag Quiz', 'Daily Riddles']);
+  assert.deepEqual(await el('.launch strong').allTextContents(), ['Notes', 'Flag Quiz', 'Daily Riddles', 'Map Quiz']);
+  assert.deepEqual(await el('#backup-app option').allTextContents(), ['Notes', 'Flag Quiz', 'Daily Riddles', 'Map Quiz']);
   const cdp = await context.newCDPSession(page);
   const manifest = await cdp.send('Page.getAppManifest');
   assert.deepEqual(manifest.errors, []);
@@ -366,6 +366,94 @@ try {
   await click('Disconnect');
   await click('Close settings');
   console.log('Passed offline Daily Riddles, hints, favorites, retry, practice, statistics and sync');
+
+  await context.setOffline(true);
+  await page.reload();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open('Map Quiz');
+  const regions = el('.mq-region');
+  assert.deepEqual(await el('.mq-region strong').allTextContents(), [
+    'Europe', 'North America', 'South America', 'Asia', 'Africa', 'Oceania', 'Caribbean',
+  ]);
+  assert.ok(await el('#app').evaluate(e => e.scrollWidth <= e.clientWidth));
+  // Check every target in the offline atlas, including ones crossing the date line.
+  const mapCount = await page.evaluate(async () => {
+    const { countries } = await import('./apps/countries.js');
+    const shapes = await (await fetch('./assets/map-shapes.json')).json();
+    const ctx = document.createElement('canvas').getContext('2d');
+    return Object.keys(countries).filter(code => {
+      const [path, [x, y], bounds] = shapes[code];
+      return bounds[0] < bounds[2] && bounds[1] < bounds[3] &&
+        ctx.isPointInPath(new Path2D(path), x > 180000 ? x - 360000 : x, y, 'evenodd');
+    }).length;
+  });
+  assert.equal(mapCount, 197);
+  const northAmerica = regions.filter({ hasText: 'North America' });
+  await northAmerica.click();
+  await el('.mq-loading').waitFor({ state: 'hidden' });
+  const pixels = () => el('.mq-map canvas').evaluate(c => c.toDataURL());
+  const focused = await pixels();
+  await click('Region');
+  assert.ok(await pixels() !== focused);
+  await click('Focus');
+  await click('Zoom in');
+  assert.ok(await pixels() !== focused);
+  await click('Zoom out');
+  const options = await el('.mq-choices button').allTextContents();
+  assert.equal(new Set(options).size, 4);
+  await click('Skip');
+  const solutionName = await el('.mq-feedback strong').textContent();
+  assert.ok(options.includes(solutionName));
+  await page.reload();
+  await open('Map Quiz');
+  await northAmerica.click();
+  assert.equal(await el('.mq-feedback strong').textContent(), solutionName);
+  await click('Next country');
+  await el('.mq-choices button').first().click();
+  await el('.mq-back').click();
+  await click('Type a name');
+  await regions.last().click();
+  const field = page.getByLabel('Country name', { exact: true });
+  await page.setViewportSize({ width: 360, height: 390 });
+  await field.fill('<img src=x>');
+  assert.ok(await el('#app').evaluate(e => e.scrollHeight <= e.clientHeight + 1));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.reload();
+  await open('Map Quiz');
+  await regions.last().click();
+  assert.equal(await field.inputValue(), '<img src=x>');
+  await field.press('Enter');
+  assert.equal(await el('.mq-feedback span').textContent(), 'Your guess: <img src=x>');
+  assert.equal(await el('.mq-feedback img').count(), 0);
+  await el('.mq-back').click();
+  await northAmerica.click();
+  for (let n = 2; n < 10; n++) {
+    await click('Next country');
+    await click('Skip');
+  }
+  await click('See results');
+  await el('.mq-retry').click();
+  await field.waitFor();
+  await reachable();
+  await close();
+  await context.setOffline(false);
+  const beforeMaps = puts.length;
+  await click('Settings');
+  await el('#username').fill('grove-test');
+  await el('#token').fill(secret);
+  await el('#connect').click();
+  await status('Synced');
+  assert.deepEqual(puts.slice(beforeMaps), ['map-quiz']);
+  const maps = JSON.parse(Buffer.from(files.get('map-quiz').content, 'base64').toString()).data;
+  assert.equal(maps.mode, 'type');
+  assert.equal(maps.rounds.caribbean.answers.length, 1);
+  const replay = maps.rounds['north-america'];
+  assert.equal(replay.order.length, 10 - replay.best);
+  assert.deepEqual(replay.answers, []);
+  await el('summary').click();
+  await click('Disconnect');
+  await click('Close settings');
+  console.log('Passed offline Map Quiz, 197 map pins, zoom, input, reload, retries and sync');
 
   await open('Notes');
   await click('New note');
