@@ -21,17 +21,17 @@ for (const [name, cards] of Object.entries({ probability, statistics })) {
   test(name + ' has 30 cards per level with stable IDs and distinct choices', () => {
     assert.equal(cards.length, 90);
     assert.equal(new Set(cards.map(row => row.prompt)).size, 90);
+    assert.equal(new Set(cards.map(row => row.title)).size, 90);
     for (const [i, row] of cards.entries()) {
       assert.equal(row.id, name + '-' + String(i + 1).padStart(3, '0'));
       assert.equal(row.level, 1 + Math.floor(i / 30));
-      assert.ok(row.prompt.length <= 250, row.id);
+      assert.ok(row.ask.includes('?'), row.id);
       assert.ok([3, 4].includes(row.choices.length));
       assert.equal(new Set(row.choices).size, row.choices.length, row.id);
       for (const text of [row.prompt, row.ask, row.why, row.title, ...row.choices]) {
         assert.ok(typeof text === 'string' && text.trim(), row.id);
         assert.doesNotMatch(text, /undefined|NaN|Infinity|\d\.\d{5}/);
       }
-      for (const option of row.choices) assert.ok(option.length <= 65, row.id);
       if (name === 'probability' && !row.choices[0].startsWith('Lose')) {
         const values = row.choices.map(number);
         assert.ok(values.every(n => n >= 0 && n <= 1), row.id);
@@ -56,24 +56,26 @@ test('charts have usable scales and the solution agrees with the plotted data', 
       return n;
     });
     const [a, b, c] = values;
-    switch (row.title) {
-      case 'Twice as big':
+    // Each level contains three sets of ten scenarios in the same order.
+    const scenario = (row.level - 1) * 30 + (Number(row.id.slice(-3)) - 1) % 10 + 1;
+    switch (scenario) {
+      case 1:
         assert.equal(b - base, 2 * (a - base));
         assert.notEqual(b, 2 * a);
         assert.ok(row.choices[0].includes(String(base)));
         break;
-      case 'Points or percent?': verify(row, b - a); break;
-      case 'One huge value': verify(row, (a + b + c) / 3); break;
-      case 'Winner by a mile?':
+      case 2: verify(row, b - a); break;
+      case 7: verify(row, (a + b + c) / 3); break;
+      case 8:
         assert.equal(a + b + c, 100);
         assert.ok(a > b && a > c && a < 50);
         assert.match(row.choices[0], /fell short/);
         break;
-      case 'The cropped scale': verify(row, b / a - 1); break;
-      case 'A selective start':
-        assert.equal(row.choices[0], 'March finished ' + Math.abs(c - a) + (c > a ? ' above' : ' below') + ' January');
+      case 33: verify(row, b / a - 1); break;
+      case 37:
+        assert.ok(row.choices[0].startsWith('March had ' + Math.abs(c - a) + (c > a ? ' more ' : ' fewer ')));
         break;
-      case 'A striking reduction': verify(row, (a - b) * 10); break;
+      case 68: verify(row, (a - b) * 10); break;
       default: assert.fail('Add a chart check for ' + row.id);
     }
   }

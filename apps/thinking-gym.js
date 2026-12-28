@@ -31,6 +31,16 @@ function el(tag, cls, ...children) {
   return node;
 }
 
+// Keep the question banks plain text. Give paragraphs and clues their own
+// structure so wrapped lines stay together and screen readers announce lists.
+function passage(text) {
+  const parts = text.split('\n\n').map(block => {
+    if (!block.startsWith('• ')) return el('p', '', block);
+    return el('ul', '', ...block.split('\n').map(line => el('li', '', line.slice(2))));
+  });
+  return el('div', 'tg-passage', ...parts);
+}
+
 function icon(key) {
   const span = el('span', 'tg-icon tg-' + key);
   span.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="' + shapes[key] + '"/></svg>';
@@ -237,7 +247,7 @@ export function mount(root, { read, write }) {
     title.tabIndex = -1;
     const card = el('div', 'tg-card tg-' + q.skill,
       el('div', 'tg-meta', icon(q.skill), names[q.skill], el('span', 'tg-level', levels[q.level])),
-      title, el('p', '', q.prompt));
+      title, passage(q.prompt));
     if (q.chart) card.append(chart(q.chart));
     card.append(el('strong', '', q.ask));
     const choices = el('div', 'tg-choices');
@@ -264,8 +274,9 @@ export function mount(root, { read, write }) {
           btn.firstChild.replaceWith(icon(i ? 'cross' : 'check'));
         }
       }
-      const result = el('div', 'tg-result', el('strong', '', choice === 0 ? 'Correct!' : 'Answer: ' + q.choices[0]),
-        el('p', '', q.why));
+      const result = el('div', 'tg-result', el('strong', '', choice === 0 ? 'Correct!' : 'Correct answer'),
+        passage(q.why));
+      if (choice !== 0) result.firstChild.after(el('div', 'tg-solution', q.choices[0]));
       result.tabIndex = -1;
       let next = button('tg-primary', back, 'Back to ' + tabs[mode]);
       if (retry && state.missed.some(other => other !== id)) {
@@ -282,7 +293,9 @@ export function mount(root, { read, write }) {
       page.append(footer);
       if (saved === null) {
         result.focus({ preventScroll: true });
-        footer.scrollIntoView({ block: 'nearest' });
+        const dialog = root.closest('dialog');
+        const space = dialog.clientHeight - dialog.querySelector('header').offsetHeight;
+        footer.scrollIntoView({ block: footer.offsetHeight > space ? 'start' : 'nearest' });
       }
     }
   }

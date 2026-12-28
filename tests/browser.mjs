@@ -494,15 +494,19 @@ try {
   await open('Critical Thinking Gym');
   await appLayout();
   assert.equal(await el('.tg-row').count(), 5);
-  const gymQuestion = () => page.evaluate(async () => {
+  const gymText = selector => el(selector + ' .tg-passage').evaluate(node =>
+    Array.from(node.children, block => block.tagName === 'UL'
+      ? Array.from(block.children, li => '• ' + li.textContent).join('\n')
+      : block.textContent).join('\n\n'));
+  const gymQuestion = async () => page.evaluate(async prompt => {
     const { questions } = await import('./apps/gym-model.js');
-    const prompt = document.querySelector('.tg-card p').textContent;
     return [...questions.values()].find(q => q.prompt === prompt);
-  });
+  }, await gymText('.tg-card'));
   const tryGym = async choice => {
     const q = await gymQuestion();
     await click(q.choices[choice]);
-    assert.equal(await el('.tg-result p').textContent(), q.why);
+    assert.equal(await gymText('.tg-result'), q.why);
+    if (choice) assert.equal(await el('.tg-solution').textContent(), q.choices[0]);
     assert.ok((await el('.tg-correct').textContent()).includes(q.choices[0]));
     assert.ok(await el('.tg-choices button').first().isDisabled());
     await appLayout();
@@ -513,7 +517,7 @@ try {
   await page.reload();
   await open('Critical Thinking Gym');
   await el('.tg-row').first().click();
-  assert.equal(await el('.tg-result p').textContent(), miss.why);
+  assert.equal(await gymText('.tg-result'), miss.why);
   await click('Today');
   await click('Continue');
   for (let i = 1; i < 5; i++) {

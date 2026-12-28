@@ -36,6 +36,8 @@ The 450 offline challenges include 90 per skill, with three difficulty levels. T
 
 **Review** keeps missed questions until you answer them correctly. Retries leave the original score unchanged. **Stats** tracks streaks, completed workouts, unique questions tried and accuracy by skill. Grove saves after each answer and can sync progress separately in `saves/thinking-gym.json`. Question IDs and the order of choices in the source are permanent because the save stores answer indices. The app shuffles the displayed choices.
 
+When writing new challenges, give the reader the context they need and walk through the reasoning in the explanation. Use a blank line between paragraphs. For a list of clues, start each line with a bullet (•) and a space, with a blank line before and after the list. Longer challenges scroll on mobile.
+
 ## Publish on GitHub Pages
 
 1. Commit these files to the root of `GreenFella/my-apps` and push to `main`.

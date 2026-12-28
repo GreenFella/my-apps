@@ -19,6 +19,14 @@ test('the complete bank has stable keys, readable explanations and distinct opti
       assert.ok([3, 4].includes(q.choices.length));
       assert.equal(new Set(q.choices).size, q.choices.length);
       assert.ok(q.why.length > 35);
+      for (const text of [q.prompt, q.why]) {
+        for (const block of text.split('\n\n')) {
+          assert.ok(block.trim(), q.id);
+          if (block.includes('•')) {
+            for (const line of block.split('\n')) assert.match(line, /^• \S/, q.id);
+          }
+        }
+      }
       for (const field of [q.title, q.prompt, q.ask, q.why, ...q.choices]) {
         assert.equal(typeof field, 'string');
         assert.ok(field.trim());

@@ -78,6 +78,7 @@
 .tg-label progress::-moz-progress-bar { background: var(--green); }
 
 /* During a challenge the mode switcher makes way for one back button. */
+.tg-page:has(.tg-card) { max-width: 72ch; margin-inline: auto; }
 .tg-head { margin: -8px 0 8px; justify-content: space-between; color: #556a5f; font-size: .88rem; font-weight: 550; }
 .tg-head button.ghost { color: var(--green); padding-left: 0; }
 .tg-card { background: linear-gradient(135deg, var(--tint), #f6f9f7); border-radius: 20px; padding: 22px; }
@@ -85,8 +86,14 @@
 .tg-meta .tg-icon { width: 34px; height: 34px; font-size: 20px; border-radius: 11px; background: white; }
 .tg-meta .tg-level { margin-left: auto; }
 .tg-card h3 { margin: 16px 0 10px; }
-.tg-card p { margin: 8px 0 14px; white-space: pre-line; line-height: 1.53; }
-.tg-card > strong { font-size: 1.05rem; }
+.tg-passage { line-height: 1.6; text-wrap: pretty; }
+.tg-passage > * { margin: 0; }
+.tg-passage > * + * { margin-top: .8em; }
+.tg-passage p { white-space: pre-line; }
+.tg-passage ul { padding-left: 1.3em; }
+.tg-passage li + li { margin-top: .42em; }
+.tg-passage li::marker { color: var(--accent, var(--green)); }
+.tg-card > strong { display: block; margin-top: 16px; font-size: 1.06rem; text-wrap: pretty; }
 .tg-chart { border-radius: 14px; background: white; padding: 12px; margin: 14px 0; font-size: .86rem; }
 .tg-chart > div { display: grid; grid-template-columns: 26% 1fr 22%; align-items: center; gap: 8px; margin: 6px 0; }
 .tg-chart b { text-align: right; }
@@ -127,9 +134,10 @@
 .tg-choices .tg-wrong span { background: #ad4727; color: white; }
 .tg-choices .tg-correct span { background: var(--green); color: white; }
 .tg-result { padding: 18px; background: #f3f6f4; border-radius: 16px; line-height: 1.5; }
-.tg-result p { margin: 6px 0 0; font-size: .95rem; }
+.tg-result .tg-passage { margin-top: 10px; }
+.tg-solution { font-weight: 550; margin-top: 3px; }
 .tg-card h3:focus, .tg-result:focus { outline: none; }
-.tg-footer { scroll-margin-bottom: calc(14px + env(safe-area-inset-bottom)); }
+.tg-footer { scroll-margin-block: 8px calc(14px + env(safe-area-inset-bottom)); }
 .tg-footer button { margin-top: 14px; width: 100%; }
 @media (max-width: 570px) {
   .tg-hero { padding: 20px 17px; background-size: 69% auto, cover; }
