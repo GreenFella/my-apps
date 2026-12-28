@@ -1,0 +1,155 @@
+.tg { color: var(--ink); overflow-wrap: anywhere; }
+.tg button, .tg-heading, .tg-row, .tg-meta, .tg-head, .tg-streak { display: flex; align-items: center; }
+.tg button { min-height: 46px; justify-content: center; gap: 8px; }
+.tg h3 { letter-spacing: -.035em; }
+.tg .tg-note { margin: 6px 0 16px; font-size: .93rem; color: #506458; }
+.tg strong { font-weight: 650; }
+.tg-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-size: 19px;
+}
+.tg-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 4px;
+  background: var(--soft);
+  border-radius: 15px;
+  margin-bottom: 16px;
+}
+.tg-tabs button.ghost { border-radius: 11px; min-height: 38px; padding: 6px 1px; font-size: .875rem; }
+.tg-tabs button[aria-pressed="true"] { background: white; color: var(--green); box-shadow: 0 1px 4px #1844281a; }
+.tg-hero {
+  border-radius: 22px;
+  padding: 24px 26px;
+  background: url('../assets/gym-summit.svg') right bottom / auto 100% no-repeat,
+    linear-gradient(152deg, #ebf7f4, #d2efe9 60%, #fcf1cb);
+  color: #153f35;
+}
+.tg-date { text-transform: uppercase; font-size: .73rem; font-weight: 700; letter-spacing: .09em; color: #326459; }
+.tg-hero h3, .tg-card h3, .tg-summary h3 { font: 550 1.65rem/1.15 Fraunces, Georgia, serif; letter-spacing: -.045em; }
+.tg-hero h3 { font-size: clamp(1.5rem, 7vw, 2.2rem); margin-top: 7px; }
+.tg-hero p { margin: 5px 0 19px; font-size: .92rem; color: #31574c; }
+.tg button.tg-primary { padding: 12px 19px; min-height: 47px; border-radius: 14px; }
+.tg-hero .tg-primary { background: #165a45; }
+.tg-heading { margin: 22px 0 12px; justify-content: space-between; gap: 8px; }
+.tg-streak { gap: 4px; font-weight: 600; font-size: .85rem; color: #895020; white-space: nowrap; }
+.tg-streak svg { fill: #ffbe4c; color: #d07024; }
+.tg-list { border: 1px solid var(--line); border-radius: 18px; }
+.tg .tg-row { width: 100%; gap: 13px; padding: 14px 16px; text-align: left; border-radius: 0; font-size: 1rem; }
+.tg-row:first-child { border-radius: 17px 17px 0 0; }
+.tg-row:last-child { border-radius: 0 0 17px 17px; }
+.tg-row + .tg-row { border-top: 1px solid var(--line); }
+.tg-label { flex: 1; min-width: 0; }
+.tg-label small { display: block; font-size: .86rem; font-weight: 450; color: #566a60; margin-top: 2px; }
+.tg-level { font-size: .8rem; color: #52665c; font-weight: 550; }
+.tg-detective { --tint: #e8f1ff; --accent: #3268b8; }
+.tg-argument { --tint: #f2ecff; --accent: #7653b5; }
+.tg-probability { --tint: #ffefd8; --accent: #a45b0e; }
+.tg-statistics { --tint: #e1f6ef; --accent: #14775f; }
+.tg-logic { --tint: #ffeaee; --accent: #bf4464; }
+.tg-mixed { --tint: #e6f2f3; --accent: #226572; }
+.tg-row > .tg-icon:first-child, .tg-meta .tg-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 23px;
+  border-radius: 14px;
+}
+.tg-right { color: #798e84; }
+.tg-check { color: #19724b; }
+.tg-cross { color: #b34427; }
+.tg-summary { padding: 21px; border-radius: 18px; background: #ebf5ef; margin-bottom: 18px; }
+.tg-summary small { font-weight: 550; color: #436757; }
+.tg-summary .tg-icon:first-child { background: white; border-radius: 50%; font-size: 24px; width: 42px; height: 42px; color: var(--green); }
+.tg-summary h3 { margin-top: 6px; }
+.tg-summary button { margin-top: 16px; }
+.tg-details { margin: -10px 0 18px; }
+.tg-details summary { padding: 10px 0; }
+.tg-grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin: 0 0 22px; }
+.tg-grid > div { padding: 16px; border-radius: 16px; background: #eff6f2; color: #486155; font-size: .9rem; }
+.tg-grid strong { display: block; font-size: 1.45rem; color: var(--ink); letter-spacing: -.04em; }
+.tg progress { display: block; width: 100%; height: 7px; margin: 6px 0; accent-color: var(--green); }
+.tg-label progress { appearance: none; border: none; border-radius: 6px; background: var(--soft); overflow: hidden; }
+.tg-label progress::-webkit-progress-bar { background: var(--soft); }
+.tg-label progress::-webkit-progress-value { background: var(--green); }
+.tg-label progress::-moz-progress-bar { background: var(--green); }
+
+/* During a challenge the mode switcher makes way for one back button. */
+.tg-head { margin: -8px 0 8px; justify-content: space-between; color: #556a5f; font-size: .88rem; font-weight: 550; }
+.tg-head button.ghost { color: var(--green); padding-left: 0; }
+.tg-card { background: linear-gradient(135deg, var(--tint), #f6f9f7); border-radius: 20px; padding: 22px; }
+.tg-meta { gap: 8px; font-weight: 650; font-size: .9rem; color: var(--accent); }
+.tg-meta .tg-icon { width: 34px; height: 34px; font-size: 20px; border-radius: 11px; background: white; }
+.tg-meta .tg-level { margin-left: auto; }
+.tg-card h3 { margin: 16px 0 10px; }
+.tg-card p { margin: 8px 0 14px; white-space: pre-line; line-height: 1.53; }
+.tg-card > strong { font-size: 1.05rem; }
+.tg-chart { border-radius: 14px; background: white; padding: 12px; margin: 14px 0; font-size: .86rem; }
+.tg-chart > div { display: grid; grid-template-columns: 26% 1fr 22%; align-items: center; gap: 8px; margin: 6px 0; }
+.tg-chart b { text-align: right; }
+.tg-chart progress { appearance: none; border: 0; height: 18px; margin: 0; background: #f2f5f4; }
+.tg-chart progress::-webkit-progress-bar { background: #f2f5f4; }
+.tg-chart progress::-webkit-progress-value { background: #328978; }
+.tg-chart progress::-moz-progress-bar { background: #328978; }
+.tg-chart figcaption { color: #53685e; margin-top: 8px; }
+.tg-choices { display: grid; gap: 10px; margin: 16px 0; }
+.tg-choices button.ghost {
+  font-size: .98rem;
+  padding: 12px 15px;
+  min-height: 56px;
+  border-radius: 15px;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 12px;
+  border: 1px solid #cfddd4;
+  box-shadow: 0 2px #e3ebe5;
+  font-weight: 550;
+}
+.tg-choices button > span {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  background: var(--soft);
+  color: #466352;
+  font-size: .86rem;
+  font-weight: 650;
+  border-radius: 9px;
+}
+.tg-choices button:disabled { opacity: 1; box-shadow: none; }
+.tg-choices .tg-icon svg { font-size: 20px; }
+.tg-choices .ghost.tg-wrong { background: #fff0eb; border-color: #d4795f; color: #893922; }
+.tg-choices .ghost.tg-correct { background: #e5f6ea; border-color: #47976c; color: #135735; }
+.tg-choices .tg-wrong span { background: #ad4727; color: white; }
+.tg-choices .tg-correct span { background: var(--green); color: white; }
+.tg-result { padding: 18px; background: #f3f6f4; border-radius: 16px; line-height: 1.5; }
+.tg-result p { margin: 6px 0 0; font-size: .95rem; }
+.tg-card h3:focus, .tg-result:focus { outline: none; }
+.tg-footer { scroll-margin-bottom: calc(14px + env(safe-area-inset-bottom)); }
+.tg-footer button { margin-top: 14px; width: 100%; }
+@media (max-width: 570px) {
+  .tg-hero { padding: 20px 17px; background-size: 69% auto, cover; }
+  .tg-hero p { font-size: .85rem; margin-bottom: 16px; }
+  .tg button.tg-primary { padding-inline: 15px; }
+  .tg .tg-row { padding: 13px 11px; gap: 9px; font-size: .95rem; }
+  .tg-row > .tg-icon:first-child { width: 39px; height: 39px; font-size: 21px; border-radius: 12px; }
+  .tg-label small { font-size: .81rem; }
+  .tg-card, .tg-summary, .tg-result { padding: 16px; }
+  .tg-card h3 { font-size: 1.45rem; }
+  .tg-choices button.ghost { padding: 10px 12px; }
+}
+@media (max-width: 380px) {
+  .tg .tg-tabs button { font-size: .8rem; }
+  .tg-heading h3 { font-size: 1rem; }
+  .tg-streak, .tg-level { font-size: .755rem; }
+  .tg-hero { padding-inline: 14px; }
+  .tg .tg-row { gap: 7px; padding-inline: 9px; font-size: .90rem; }
+  .tg-row > .tg-icon:first-child { width: 34px; height: 34px; font-size: 19px; }
+}
+@media (max-width: 440px) {
+  #app:has(.tg) #app-title { font-size: clamp(1rem, 4.65vw, 1.25rem); text-wrap: balance; }
+}

@@ -1,8 +1,8 @@
 // Bump for every release, including changes to existing files. The new worker
 // waits until old clients close so their HTML and modules stay in sync.
 const prefix = 'grove:' + self.registration.scope + ':';
-const cacheName = prefix + '7';
-const ids = ['notes', 'flags', 'riddles', 'map-quiz'];
+const cacheName = prefix + '8';
+const ids = ['notes', 'flags', 'riddles', 'map-quiz', 'thinking-gym'];
 const files = [
   './index.html', './style.css', './manifest.webmanifest',
   './hub.js', './settings.js', './registry.js', './saves.js', './icons.js',
@@ -11,6 +11,8 @@ const files = [
   './apps/map-quiz.css', './apps/map-model.js', './apps/map-regions.js', './apps/map-view.js',
   './assets/map-scenes.svg', './assets/map-shapes.json',
   './apps/riddles.css', './apps/riddle-model.js', './apps/riddle-bank.js',
+  './apps/thinking-gym.css', './apps/gym-model.js', './apps/gym-deductions.js',
+  './apps/gym-arguments.js', './apps/gym-numbers.js', './assets/gym-summit.svg',
   './assets/dm-sans.woff2', './assets/fraunces.woff2',
   './assets/grove.webp', './assets/logo.svg',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png',

@@ -1,6 +1,6 @@
 # Grove · My apps
 
-A static personal app hub with Notes, Flag Quiz, Daily Riddles and Map Quiz. Search with `/`, star favorite apps and switch between grid and list views. The home screen layout and starred apps belong to this browser. Each app saves its own progress.
+A static personal app hub with Notes, Flag Quiz, Daily Riddles, Map Quiz and Critical Thinking Gym. Search with `/`, star favorite apps and switch between grid and list views. The home screen layout and starred apps belong to this browser. Each app saves its own progress.
 
 ## Flag Quiz
 
@@ -27,6 +27,14 @@ Pick **Multiple choice** or **Type a name**, then choose a region. Identify the 
 Each round shuffles a region and shows each country once. A guess or **Skip** reveals the name and flag. Tap **Next country** to move on. At the end you can retry the ones you missed or play the full region again. Tap the region name above the map to switch sections or change how you answer. Each region keeps its own position and best full-round score. Progress saves locally and can sync to `saves/map-quiz.json`.
 
 The 197 countries from Flag Quiz are divided into Europe (45), North America including Central America (10), South America (12), Asia (49), Africa (54), Oceania (14) and the Caribbean (13). Russia is in Europe. Türkiye and Cyprus are in Asia. The [Natural Earth maps](assets/map-LICENSE.txt) are bundled for offline use.
+
+## Critical Thinking Gym
+
+**Today** offers five challenges each local calendar day. Solve a detective case, examine a flawed argument, work out a probability, question a statistical claim and tackle a logic puzzle. Start anywhere in the list. Tap an answer to see the solution and its reasoning. Finish all five to extend your streak, whatever your score. Reopen a completed challenge to read the explanation again.
+
+The 450 offline challenges include 90 per skill, with three difficulty levels. The daily schedule repeats every 90 days. **Practice** draws five questions from one skill or mixes all five. Pick Easy, Medium, Hard or All. New sets skip today’s questions and favour ones you haven’t tried. You can resume an unfinished practice set. Practice shares the same bank, so something you practise may appear in a future workout.
+
+**Review** keeps missed questions until you answer them correctly. Retries leave the original score unchanged. **Stats** tracks streaks, completed workouts, unique questions tried and accuracy by skill. Grove saves after each answer and can sync progress separately in `saves/thinking-gym.json`. Question IDs and the order of choices in the source are permanent because the save stores answer indices. The app shuffles the displayed choices.
 
 ## Publish on GitHub Pages
 
@@ -84,4 +92,4 @@ cp tests/browser.mjs "$tools_dir/"
 node "$tools_dir/browser.mjs"
 ```
 
-To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, Notes editing, Flag Quiz sections, Daily Riddles challenges and practice, Map Quiz pins and answers, token handling, upload failures, conflicts and recovery.
+To use a system Chromium, skip the browser download and run the last command with `CHROMIUM_PATH` set to its executable. The suite checks installation criteria, narrow screens, offline reload, Notes editing, Flag Quiz sections, Daily Riddles challenges and practice, Map Quiz pins and answers, Critical Thinking Gym workouts and reviews, token handling, upload failures, conflicts and recovery.

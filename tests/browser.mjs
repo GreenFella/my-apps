@@ -27,7 +27,7 @@ try {
     }
     if (path === '/repos/' + repo) return route.fulfill({ json: { private: true, full_name: repo } });
     const id = path.match(/^\/repos\/grove-test\/my-app-saves\/contents\/saves\/([a-z-]+)\.json$/)?.[1];
-    if (!['notes', 'flags', 'riddles', 'map-quiz'].includes(id)) {
+    if (!['notes', 'flags', 'riddles', 'map-quiz', 'thinking-gym'].includes(id)) {
       errors.push('unexpected GitHub sync target');
       return route.abort();
     }
@@ -71,7 +71,7 @@ try {
 
   await page.goto(url);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  const names = ['Notes', 'Flag Quiz', 'Daily Riddles', 'Map Quiz'];
+  const names = ['Notes', 'Flag Quiz', 'Daily Riddles', 'Map Quiz', 'Critical Thinking Gym'];
   assert.deepEqual(await el('.launch strong').allTextContents(), names);
   assert.deepEqual(await el('#backup-app option').allTextContents(), names);
   const cdp = await context.newCDPSession(page);
@@ -488,6 +488,78 @@ try {
   await click('Disconnect');
   await click('Close settings');
   console.log('Passed offline Map Quiz, 197 map pins, zoom, input, reload, retries and sync');
+
+  await context.setOffline(true);
+  await page.reload();
+  await open('Critical Thinking Gym');
+  await appLayout();
+  assert.equal(await el('.tg-row').count(), 5);
+  const gymQuestion = () => page.evaluate(async () => {
+    const { questions } = await import('./apps/gym-model.js');
+    const prompt = document.querySelector('.tg-card p').textContent;
+    return [...questions.values()].find(q => q.prompt === prompt);
+  });
+  const tryGym = async choice => {
+    const q = await gymQuestion();
+    await click(q.choices[choice]);
+    assert.equal(await el('.tg-result p').textContent(), q.why);
+    assert.ok((await el('.tg-correct').textContent()).includes(q.choices[0]));
+    assert.ok(await el('.tg-choices button').first().isDisabled());
+    await appLayout();
+    return q;
+  };
+  await click('Start workout');
+  const miss = await tryGym(1);
+  await page.reload();
+  await open('Critical Thinking Gym');
+  await el('.tg-row').first().click();
+  assert.equal(await el('.tg-result p').textContent(), miss.why);
+  await click('Today');
+  await click('Continue');
+  for (let i = 1; i < 5; i++) {
+    await tryGym(0);
+    await click(i === 4 ? 'See results' : 'Next challenge');
+  }
+  assert.match(await el('.tg-hero').innerText(), /4 of 5 correct/);
+  assert.equal(await el('.tg-streak').innerText(), '1-day streak');
+  await click('Review');
+  await click('Retry missed');
+  assert.equal((await tryGym(0)).id, miss.id);
+  await click('Back to Review');
+  assert.match(await el('.tg-summary').innerText(), /All caught up/);
+  await click('Stats');
+  assert.deepEqual(await el('.tg-grid strong').allTextContents(), ['1 day', '1 day', '1', '80%']);
+  await click('Practice');
+  await click('Hard');
+  await el('.tg-row').filter({ hasText: 'Probability' }).click();
+  const practiceItem = await tryGym(1);
+  assert.equal(practiceItem.level, 3);
+  assert.equal(practiceItem.skill, 'probability');
+  await click('Next challenge');
+  const nextGym = await gymQuestion();
+  await page.reload();
+  await open('Critical Thinking Gym');
+  await click('Practice');
+  await click('Resume practice');
+  assert.equal((await gymQuestion()).id, nextGym.id);
+  await close();
+  await context.setOffline(false);
+  const beforeGym = puts.length;
+  await click('Settings');
+  await el('#username').fill('grove-test');
+  await el('#token').fill(secret);
+  await el('#connect').click();
+  await status('Synced');
+  assert.deepEqual(puts.slice(beforeGym), ['thinking-gym']);
+  const gym = JSON.parse(Buffer.from(files.get('thinking-gym').content, 'base64').toString()).data;
+  assert.deepEqual(gym.today.answers, [1, 0, 0, 0, 0]);
+  assert.deepEqual(gym.practice.answers, [1, null, null, null, null]);
+  assert.deepEqual(gym.missed, [practiceItem.id]);
+  assert.ok(!JSON.stringify(gym).includes(miss.prompt));
+  await el('summary').click();
+  await click('Disconnect');
+  await click('Close settings');
+  console.log('Passed offline Critical Thinking Gym, grading, retries, streak, practice, reload and sync');
 
   await open('Notes');
   await click('New note');
